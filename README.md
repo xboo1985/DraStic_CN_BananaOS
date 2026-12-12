@@ -161,10 +161,6 @@ DraStic 在内存里跑，必须完全退出进程再打开；另外确认系统
 
 本项目仅做界面汉化与安装脚本封装，不提供、不分发任何 ROM、BIOS 或游戏资源。请自备合法取得的游戏文件。刷机与替换系统程序存在风险，操作前请备份，自行承担后果。
 
----
+## 反馈
 
-### 仓库简介（About 栏可直接用）
-
-> Anbernic RG DS Plus / BananaOS 用的 DraStic 中文补丁包：一键汉化菜单、六档倍速、可一键还原。
-
-Topics：`bananaos` `anbernic` `rg-ds` `drastic` `nds` `chinese-translation` `handheld`
+装完有问题请带上 `DraStic_CN_Result.txt` 的内容开 Issue，里面记录了系统版本、程序指纹和判定结论，比截图好排查。
