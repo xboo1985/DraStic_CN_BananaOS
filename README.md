@@ -1,2 +1,170 @@
-# DraStic_CN_BananaOS
-用于安伯尼克RG DS Plus掌机 BananaOS 的 DraStic 中文补丁包，主要汉化设置菜单和金手指显示中文。
+# DraStic 中文补丁包 · BananaOS 版
+
+给 Anbernic RG DS Plus（双屏掌机）上的 **DraStic / SuperDrastic** 换上完整中文界面的一键补丁包。
+
+菜单、选项、按键页全中文，金手指条目也显示中文，带六档倍速；四个入口脚本负责安装、体检、还原、强制安装，装错了能干净退回出厂英文原版。
+
+> 本仓库只分发**补丁脚本与汉化后的程序载荷**，不含任何 ROM、BIOS 或商业游戏数据。DraStic 本体版权归原作者 Exophase 所有。
+
+---
+
+## 特性
+
+| 项目 | 说明 |
+| --- | --- |
+| 界面语言 | 简体中文（菜单 / 选项 / 按键映射页） |
+| 金手指 | 金手指库条目名称显示中文，`usrcheat.dat` 原样沿用 |
+| 菜单画布 | 800×480，系统放大到双 1024×768 面板 |
+| 倍速 | 六档：none / 1.1x / 1.3x / 1.5x / 2.0x / 2.5x / 3.0x，切换即时生效 |
+| 安装方式 | 纯 shell 脚本，SSH 或终端一行命令，无需刷机 |
+| 可逆 | `restore.sh` 回到出厂英文原版，程序指纹逐字节校验 |
+| 兼容性 | 只作用于 `superdrastic` 入口；系统默认的 `bananads`（BananaDS）不受影响 |
+
+## 适用环境
+
+- 设备：Anbernic **RG DS Plus**（RK3568 双屏，两块 1024×768 面板）
+- 系统：**BananaOS 0.7.0**（[Bananalinux/BananaLinux](https://github.com/Bananalinux/BananaLinux)）
+- 模拟器：**SuperDrastic**（[Bananalinux/SuperDrastic](https://github.com/Bananalinux/SuperDrastic)）
+- 系统设置里需把 `设置 > Nintendo DS > 模拟器` 选成 **superdrastic**
+
+其它机型 / 其它系统版本未做验证，脚本会先读系统版本再决定是否继续。
+
+## 下载
+
+到 [Releases](../../releases) 下载最新 `DraStic_CN_BananaOS_v0.7.0.zip`，解压后得到完整补丁包（脚本 + 载荷）。仓库里的源码可以直接看，装机用 Release 里的 zip 更省事。
+
+## 快速开始
+
+**1. 把补丁包放进掌机**
+
+解压后整个 `DraStic_CN_BananaOS_v0.7.0` 文件夹复制到掌机的数据分区，例如 `/data/DraStic_CN_BananaOS_v0.7.0`。
+（SMB 共享下 `\\<掌机IP>\banana` 就是 `/data`，直接拖进去即可。）
+
+**2. 连上掌机**
+
+```sh
+ssh root@192.168.1.xx
+cd /data/DraStic_CN_BananaOS_v0.7.0
+```
+
+**3. 安装**
+
+```sh
+sh install.sh
+```
+
+屏幕会打印中文报告，同时写到三处：包目录下、`/data/drastic/`、`/data/banana/logs/`，文件名都是 `DraStic_CN_Result.txt`。
+
+**4. 完全退出 DraStic 再重新打开**，中文界面生效。
+
+## 四个入口
+
+```sh
+sh install.sh         # 安装中文完整版（安装前自动备份即时存档）
+sh check.sh           # 只看不改，输出诊断报告
+sh restore.sh         # 撤销，回到出厂英文原版
+sh force-install.sh   # 目标文件身份不明、install.sh 拒绝时强制写入
+```
+
+`check.sh` 与 `restore.sh` 不依赖载荷文件，载荷丢失时仍可使用。
+
+## 六档倍速
+
+进游戏 → 按 `M` 开菜单 → 更改选项 → 快速前进 → 左右选档：
+
+| 档位 | 上限 | 实际节奏 |
+| --- | --- | --- |
+| none | 60 fps | 原速 |
+| 1.1x | 66 fps | 33 fps |
+| 1.3x | 78 fps | 39 fps |
+| 1.5x | 90 fps | 45 fps |
+| 2.0x | 120 fps | 60 fps（推荐） |
+| 2.5x | 150 fps | 50 fps |
+| 3.0x | 180 fps | 60 fps（最快，推荐） |
+
+改档当场生效，退回游戏即可，不用重启程序。
+
+## 本版（v0.7.0）改了什么
+
+中文程序本身沿用 0.6.1 版汉化成品（作者未公开源码，无法为新系统重新编译），这一版改的是**怎么装、怎么防闪退、怎么还原**：
+
+1. 主动识别 BananaOS 0.7.0，报告里写明系统版本与 SuperDrastic 版本
+2. 安装前把现有即时存档备份到 `/data/drastic/savestates.pre_v070cn/`
+3. 体检报告列出「记住了上下屏互换」的游戏，便于排查启动闪退
+4. 入口脚本改用英文文件名，避免中文名在终端里变成问号无法执行
+
+## 程序指纹
+
+```
+中文完整版   2,027,520 字节
+8aae5a762acf0f6891862c30dcf888f190094396af0b20dd6878268a4df48e5f
+
+出厂英文原版 1,411,424 字节
+1a08d96a099ba9c0c90a099f49ecb5a32a096709db49c28f7a367c12dfc05ef2
+```
+
+`DS_CN_Payload/` 里的三个文件缺一不可、也不能改，否则脚本会报「载荷缺失 / 校验不符」并拒绝执行。
+
+## 常见问题
+
+**装完还是英文？**
+DraStic 在内存里跑，必须完全退出进程再打开；另外确认系统里的 DS 模拟器选的是 `superdrastic` 而不是默认的 `bananads`。
+
+**进游戏就闪退？**
+按顺序试：① 游戏里按一次 `L2`（或 `F + SELECT`）取消「上下屏互换」，退出重进；② 不要读旧系统或旧汉化版留下的即时存档，进游戏后重新存；③ 仍不行就 `sh restore.sh` 回原版，判断是补丁问题还是游戏本身。
+
+**还原之后速度飞快？**
+必须先做一件事：进游戏前把「快速前进」选成 `none`。出厂原版的快速前进只有开/关两档，会把配置里的 1..6 一律当成「开」，变成不限速运行。
+
+**为什么有些游戏即使英文原版也闪退？**
+实测这台机器只有 981 MB 内存且**没有 swap**。连续记录到 8 次内核 oom-kill，其中 4 次杀掉的是 `bananads`（BananaDS 启动器自身占 720–805 MB）。内存被打空时前台模拟器会被内核直接强杀，表现就是黑屏后退出。建议：
+
+- 用 DraStic 时不要同时拉起另一个 DS 模拟器
+- 关掉 `hires_3d`，非必要不启用金手指库（`usrcheat.dat` 约 32 MB）
+- 保证 SD 卡有足够余量写入存档
+
+**菜单字能再大点吗？**
+界面文字由 BananaOS 启动器用 `fusion-pixel-12px` 字体绘制，字号写在启动器侧，不在 DraStic 程序里；改程序二进制放大画面会裁掉四边。想要更大字号应替换启动器的中文字体文件，而不是改补丁。
+
+## 源码结构
+
+```
+.
+├── install.sh            # 入口：安装中文版
+├── check.sh              # 入口：只读体检
+├── restore.sh            # 入口：还原出厂原版
+├── force-install.sh      # 入口：目标身份不明时强制安装
+├── DS_CN_Payload/
+│   ├── ds_cn_patch.sh    # 引擎，全部逻辑在这一个 shell 文件里（约 520 行，纯 POSIX sh）
+│   ├── drastic_v53.bin   # 中文程序载荷（校验后写入 /data/drastic/drastic）
+│   └── drastic_stock.bin # 出厂原版兜底
+├── README.md
+├── CHANGELOG.md
+└── LICENSE
+```
+
+四个入口只做一件事：定位同目录的引擎、把模式参数传过去。真正的逻辑全在 `ds_cn_patch.sh`：
+
+- `ident()` 用 sha256 + 文件大小判定目标身份，只有已知指纹才继续
+- `need_tools()` 先检查 `sha256sum / cmp / mv` 等命令是否齐全，缺一个就退出
+- 写入采用「临时文件 → `cmp` 校验 → `mv` 原子替换 → 回读校验」，任一步失败立即用备份回滚
+- 退出码：`0` 成功 / `1` 致命错误 / `2` 目标身份不明 / `3` 环境不满足
+
+想自己改汉化以外的行为（换字体、改倍速档、换画布尺寸），改这个文件即可，不需要碰二进制。二进制载荷属于第三方构建，改它请遵守其原始授权。
+
+## 相关项目
+
+- BananaOS：<https://github.com/Bananalinux/BananaLinux>
+- SuperDrastic：<https://github.com/Bananalinux/SuperDrastic>
+
+## 免责声明
+
+本项目仅做界面汉化与安装脚本封装，不提供、不分发任何 ROM、BIOS 或游戏资源。请自备合法取得的游戏文件。刷机与替换系统程序存在风险，操作前请备份，自行承担后果。
+
+---
+
+### 仓库简介（About 栏可直接用）
+
+> Anbernic RG DS Plus / BananaOS 用的 DraStic 中文补丁包：一键汉化菜单、六档倍速、可一键还原。
+
+Topics：`bananaos` `anbernic` `rg-ds` `drastic` `nds` `chinese-translation` `handheld`
