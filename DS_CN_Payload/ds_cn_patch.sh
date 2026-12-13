@@ -1,6 +1,6 @@
 #!/bin/sh
 # =====================================================================
-#  DraStic 中文补丁 · 引擎（BananaOS 0.7.0 版）
+#  DraStic 中文补丁 · 引擎 0.7.0.1（BananaOS 0.7.0 版）
 #  适用系统：Anbernic RG DS Plus + BananaOS 0.7.0
 #  目标程序：/data/drastic/drastic   （运行副本，可被补丁替换）
 #  出厂副本：/usr/share/drastic/drastic（只读根文件系统，仅作还原参考）
@@ -45,8 +45,15 @@ CFGDIR=${DS_CN_CFGDIR:-/data/drastic/config}
 SAVESTATES="$DRDIR/savestates"
 SWAPFILE="$CFGDIR/superdrastic-swapped.txt"
 FIRMWARE_STOCK=${DS_CN_FIRMWARE_STOCK:-/usr/share/drastic/drastic}
-PAY_V53="$HERE/drastic_v53.bin"
-PAY_STOCK="$HERE/drastic_stock.bin"
+# 载荷文件名：0.7.0.1 起主载荷改名为 drastic.bin，同时兼容旧名 drastic_v53.bin
+pick_payload() {
+	for n in "$@"; do
+		[ -f "$HERE/$n" ] && { echo "$HERE/$n"; return; }
+	done
+	echo "$HERE/$1"
+}
+PAY_V53=$(pick_payload "drastic.bin" "drastic_v53.bin")
+PAY_STOCK=$(pick_payload "drastic_stock.bin" "drastic_stock_v53.bin")
 
 # ---- 已知指纹 ----
 SHA_V53=8aae5a762acf0f6891862c30dcf888f190094396af0b20dd6878268a4df48e5f
@@ -318,7 +325,7 @@ check_config() {
 
 # ================================================================= 主流程
 say "============================================================"
-say "  DraStic 中文补丁 · 引擎（BananaOS 0.7.0 版）"
+say "  DraStic 中文补丁 · 引擎 0.7.0.1（BananaOS 0.7.0 版）"
 say "  目标版本 V53（中文菜单 + 六档倍速 + 800x480 画布）"
 say "============================================================"
 say "  模式 = $MODE"
