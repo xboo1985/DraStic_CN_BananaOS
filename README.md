@@ -31,20 +31,20 @@
 
 ## 下载
 
-到 [Releases](../../releases) 下载最新 `DraStic_CN_BananaOS_v0.7.0.zip`，解压后得到完整补丁包（脚本 + 载荷）。仓库里的源码可以直接看，装机用 Release 里的 zip 更省事。
+到 [Releases](../../releases) 下载最新 `DraStic_CN_BananaOS_v0.7.0.1.zip`，解压后得到完整补丁包（脚本 + 载荷）。仓库里的源码可以直接看，装机用 Release 里的 zip 更省事。
 
 ## 快速开始
 
 **1. 把补丁包放进掌机**
 
-解压后整个 `DraStic_CN_BananaOS_v0.7.0` 文件夹复制到掌机的数据分区，例如 `/data/DraStic_CN_BananaOS_v0.7.0`。
+解压后整个 `DraStic_CN_BananaOS_v0.7.0.1` 文件夹复制到掌机的数据分区，例如 `/data/DraStic_CN_BananaOS_v0.7.0.1`。
 （SMB 共享下 `\\<掌机IP>\banana` 就是 `/data`，直接拖进去即可。）
 
 **2. 连上掌机**
 
 ```sh
 ssh root@192.168.1.xx
-cd /data/DraStic_CN_BananaOS_v0.7.0
+cd /data/DraStic_CN_BananaOS_v0.7.0.1
 ```
 
 **3. 安装**
@@ -84,14 +84,15 @@ sh force-install.sh   # 目标文件身份不明、install.sh 拒绝时强制写
 
 改档当场生效，退回游戏即可，不用重启程序。
 
-## 本版（v0.7.0）改了什么
+## 本版（v0.7.0.1）改了什么
 
-中文程序本身沿用 0.6.1 版旧汉化成品，这一版改的是**怎么装、怎么防闪退、怎么还原**：
+中文程序本身沿用 0.6.1 版汉化成品（作者未公开源码，无法为新系统重新编译），这一版改的是**怎么装、怎么防闪退、怎么还原**：
 
 1. 主动识别 BananaOS 0.7.0，报告里写明系统版本与 SuperDrastic 版本
 2. 安装前把现有即时存档备份到 `/data/drastic/savestates.pre_v070cn/`
 3. 体检报告列出「记住了上下屏互换」的游戏，便于排查启动闪退
 4. 入口脚本改用英文文件名，避免中文名在终端里变成问号无法执行
+5. v0.7.0.1：中文载荷改名为 `drastic.bin`，引擎按新名查找并兼容旧名 `drastic_v53.bin`；已在真机跑通 check / 全新安装 / 重复安装 / 还原四项验证
 
 ## 程序指纹
 
@@ -136,7 +137,7 @@ DraStic 在内存里跑，必须完全退出进程再打开；另外确认系统
 ├── force-install.sh      # 入口：目标身份不明时强制安装
 ├── DS_CN_Payload/
 │   ├── ds_cn_patch.sh    # 引擎，全部逻辑在这一个 shell 文件里（约 520 行，纯 POSIX sh）
-│   ├── drastic_v53.bin   # 中文程序载荷（校验后写入 /data/drastic/drastic）
+│   ├── drastic.bin       # 中文程序载荷（校验后写入 /data/drastic/drastic）
 │   └── drastic_stock.bin # 出厂原版兜底
 ├── README.md
 ├── CHANGELOG.md
