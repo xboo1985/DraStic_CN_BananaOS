@@ -23,7 +23,7 @@
 ## 适用环境
 
 - 设备：Anbernic **RG DS Plus**（RK3568 双屏，两块 1024×768 面板）
-- 系统：**BananaOS 0.7.0**（[Bananalinux/BananaLinux](https://github.com/Bananalinux/BananaLinux)）
+- 系统：**BananaOS 0.7.0 / 0.8.0**（[Bananalinux/BananaLinux](https://github.com/Bananalinux/BananaLinux)）
 - 模拟器：**SuperDrastic**（[Bananalinux/SuperDrastic](https://github.com/Bananalinux/SuperDrastic)）
 - 系统设置里需把 `设置 > Nintendo DS > 模拟器` 选成 **superdrastic**
 

@@ -1,7 +1,7 @@
 #!/bin/sh
 # =====================================================================
-#  DraStic 中文补丁 · 引擎 0.7.0.1（BananaOS 0.7.0 版）
-#  适用系统：Anbernic RG DS Plus + BananaOS 0.7.0
+#  DraStic 中文补丁 · 引擎 0.7.0.1（BananaOS 0.7.0 / 0.8.0 版）
+#  适用系统：Anbernic RG DS Plus + BananaOS 0.7.0 / 0.8.0
 #  目标程序：/data/drastic/drastic   （运行副本，可被补丁替换）
 #  出厂副本：/usr/share/drastic/drastic（只读根文件系统，仅作还原参考）
 #
@@ -99,7 +99,8 @@ need_tools() {
 
 # ---------------------------------------------------------------- 系统信息
 sys_version() {
-	v=$(sed -n 's/^VERSION_ID=//p' /etc/os-release 2>/dev/null | tr -d '"')
+	v=$(cat /etc/banana/version 2>/dev/null | tr -d '\r\n')
+	[ -n "$v" ] || v=$(sed -n 's/^VERSION_ID=//p' /etc/os-release 2>/dev/null | tr -d '"')
 	[ -n "$v" ] && echo "$v" || echo "未知"
 }
 sd_version() {
@@ -325,7 +326,7 @@ check_config() {
 
 # ================================================================= 主流程
 say "============================================================"
-say "  DraStic 中文补丁 · 引擎 0.7.0.1（BananaOS 0.7.0 版）"
+say "  DraStic 中文补丁 · 引擎 0.7.0.1（BananaOS 0.7.0 / 0.8.0 版）"
 say "  目标版本 V53（中文菜单 + 六档倍速 + 800x480 画布）"
 say "============================================================"
 say "  模式 = $MODE"
