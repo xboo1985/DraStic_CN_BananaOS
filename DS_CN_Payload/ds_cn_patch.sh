@@ -1,6 +1,6 @@
 #!/bin/sh
 # =====================================================================
-#  DraStic 中文补丁 · 引擎 0.8.0.1（BananaOS 0.7.0 / 0.8.0 版）
+#  DraStic 中文补丁 · 引擎 0.8.0.2（BananaOS 0.7.0 / 0.8.0 版）
 #  适用系统：Anbernic RG DS Plus + BananaOS 0.7.0 或 0.8.0
 #  目标程序：/data/drastic/drastic   （运行副本，可被补丁替换）
 #  出厂副本：/usr/share/drastic/drastic（只读根文件系统，仅作还原参考）
@@ -22,6 +22,12 @@
 #    · 体检报告新增「引擎对账」：系统自带 /usr/share/drastic/drastic 的大小 / sha256 /
 #      版本串，与随包基线比对，一眼看出系统是不是换过引擎
 #    · 界面文案从「BananaOS 0.7.0」统一改为「BananaOS 0.7.0 / 0.8.0」
+#
+#  0.8.0.2 相对 0.8.0.1 只改文案，脚本逻辑与载荷都没动：
+#    · 安装 / 还原后的提示从「完全退出再重开」改成「重启掌机一次」——真机实测
+#      只重开程序时，旧进程与已加载的 libsuperdrastic.so 会把菜单卡住，表现为
+#      菜单里点「DraStic 菜单」没反应、点「保存」提示「DraStic 未写入存档状态」
+#    · 注意事项新增第 4 条说明这件事
 #
 #  用法：
 #      sh ds_cn_patch.sh {install|check|restore|force}
@@ -188,7 +194,7 @@ write_target() {
 	ensure_rw "$dir" || return 3
 
 	if command -v pgrep >/dev/null 2>&1 && { pgrep -x drastic >/dev/null 2>&1 || pgrep -f drastic_oga >/dev/null 2>&1; }; then
-		say "  【提示】DraStic 正在运行 —— 装机安全，但请装完后完全退出再重开才会生效。"
+		say "  【提示】DraStic 正在运行 —— 装机安全，但装完后请重启掌机一次才会生效。"
 	fi
 
 	bak="$t.pre_cn.bak"
@@ -337,7 +343,7 @@ check_config() {
 
 # ================================================================= 主流程
 say "============================================================"
-say "  DraStic 中文补丁 · 引擎 0.8.0.1（BananaOS 0.7.0 / 0.8.0 版）"
+say "  DraStic 中文补丁 · 引擎 0.8.0.2（BananaOS 0.7.0 / 0.8.0 版）"
 say "  目标版本 V53（中文菜单 + 六档倍速 + 800x480 画布）"
 say "============================================================"
 say "  模式 = $MODE"
@@ -435,7 +441,7 @@ df -h 2>/dev/null | sed 's/^/    /'
 say "    --- 运行中的 DraStic ---"
 if command -v pgrep >/dev/null 2>&1; then
 	if pgrep -x drastic >/dev/null 2>&1 || pgrep -f drastic_oga >/dev/null 2>&1; then
-		say "      【提示】DraStic 正在运行，装完请完全退出再重开才生效。"
+		say "      【提示】DraStic 正在运行，装完请重启掌机一次才生效。"
 	else
 		say "      未在运行。"
 	fi
@@ -516,7 +522,7 @@ case "$MODE" in
 install|force)
 	if [ "$rc" = "0" ]; then
 		say "  结果：安装完成。"
-		say "  ★ 请完全退出 DraStic 再重新打开，才会加载新版本。"
+		say "  ★ 请重启掌机一次（只重开程序不够，见第 4 条）。"
 		say ""
 		say "  ★ BananaOS 0.7.0 / 0.8.0 下的注意事项："
 		say "    0) 0.8.0 的 DraStic 引擎与 0.7.0 是同一份，本包两个版本通用；"
@@ -526,6 +532,9 @@ install|force)
 		say "    2) 不要读取以前（旧系统或旧汉化版下）保存的即时存档；"
 		say "       请进游戏后重新存一份新的。安装前的旧存档已另存到 savestates.pre_v070cn/。"
 		say "    3) 如果某个游戏一启动就闪退，先在游戏里取消「上下屏互换」再试。"
+		say "    4) 装完务必重启掌机一次：只重开程序不够，旧进程和它加载过的"
+		say "       libsuperdrastic.so 会把菜单卡住 —— 表现为菜单里点「DraStic 菜单」"
+		say "       没反应、点「保存」提示「DraStic 未写入存档状态」。重启即恢复。"
 		say ""
 		say "  装好之后怎么用倍速："
 		say "    进游戏 -> 按 M 键开菜单 -> 更改选项 -> 快速前进"
@@ -547,7 +556,7 @@ install|force)
 	;;
 restore)
 	if [ "$rc" = "0" ]; then
-		say "  结果：还原完成。记得退出并重开 DraStic。"
+		say "  结果：还原完成。记得重启掌机一次。"
 		say ""
 		say "  ★ 还原之后，请先在菜单里把「快速前进」选成 none，再进游戏。"
 		say "    原因：还原回去的是出厂原版，它的「快速前进」只认 开/关 两档，"

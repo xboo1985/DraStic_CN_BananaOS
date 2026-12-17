@@ -44,20 +44,20 @@
 
 ## 下载
 
-到 [Releases](../../releases) 下载最新 `DraStic_CN_BananaOS_v0.8.0.1.zip`，解压后得到完整补丁包（脚本 + 载荷）。仓库里的源码可以直接看，装机用 Release 里的 zip 更省事。
+到 [Releases](../../releases) 下载最新 `DraStic_CN_BananaOS_v0.8.0.2.zip`，解压后得到完整补丁包（脚本 + 载荷）。仓库里的源码可以直接看，装机用 Release 里的 zip 更省事。
 
 ## 快速开始
 
 **1. 把补丁包放进掌机**
 
-解压后整个 `DraStic_CN_BananaOS_v0.8.0.1` 文件夹复制到掌机的数据分区，例如 `/data/DraStic_CN_BananaOS_v0.8.0.1`。
+解压后整个 `DraStic_CN_BananaOS_v0.8.0.2` 文件夹复制到掌机的数据分区，例如 `/data/DraStic_CN_BananaOS_v0.8.0.2`。
 （SMB 共享下 `\\<掌机IP>\banana` 就是 `/data`，直接拖进去即可。）
 
 **2. 连上掌机**
 
 ```sh
 ssh root@192.168.1.xx
-cd /data/DraStic_CN_BananaOS_v0.8.0.1
+cd /data/DraStic_CN_BananaOS_v0.8.0.2
 ```
 
 **3. 安装**
@@ -97,16 +97,13 @@ sh force-install.sh   # 目标文件身份不明、install.sh 拒绝时强制写
 
 改档当场生效，退回游戏即可，不用重启程序。
 
-## 本版（v0.8.0.1）改了什么
+## 本版（v0.8.0.2）改了什么
 
-**载荷一个字节都没动**，`drastic.bin` 与 `drastic_stock.bin` 的 sha256 与 0.7.0.1 完全一致。这一版只改文案与体检：
+**纯粹改文案，脚本逻辑和载荷都没动**：`drastic.bin` 与 `drastic_stock.bin` 的 sha256 从 0.7.0.1 起一直没变。这一版只把真机上踩到的一件事写清楚：
 
-1. 版本识别加上 BananaOS 0.8.0，适配名单变成 `0.7.0 / 0.8.0`
-2. 体检报告新增「引擎对账」：打印 `/usr/share/drastic/drastic` 的大小、sha256、版本串，与随包基线比对
-   - 一致 → 本包适用于当前系统
-   - 不一致 → 系统换过引擎，`install.sh` 会按「未知版本」拒绝，报告提示先用 `force-install.sh` 并反馈
-3. 界面文案统一从「BananaOS 0.7.0」改为「BananaOS 0.7.0 / 0.8.0」
-4. 安装完成提示补一条：系统升级不会覆盖已装好的汉化
+1. 安装完成后的提示从「完全退出 DraStic 再重新打开」改为「**重启掌机一次**」。实测发现只重开程序不够：安装时替换的是 `/data/drastic/drastic`，但正在跑的旧进程和它已加载的 `libsuperdrastic.so` 会把菜单状态卡住，表现为菜单里点「DraStic 菜单」没反应、点「保存」提示「DraStic 未写入存档状态」
+2. 常见问题新增对应条目，说明这个现象和汉化包无关，重启即可恢复
+3. 其余文案、README 同步版本号
 
 ## 历史版本改了什么
 
@@ -117,6 +114,7 @@ sh force-install.sh   # 目标文件身份不明、install.sh 拒绝时强制写
 3. 体检报告列出「记住了上下屏互换」的游戏，便于排查启动闪退
 4. 入口脚本改用英文文件名，避免中文名在终端里变成问号无法执行
 5. v0.7.0.1：中文载荷改名为 `drastic.bin`，引擎按新名查找并兼容旧名 `drastic_v53.bin`；已在真机跑通 check / 全新安装 / 重复安装 / 还原四项验证
+6. v0.8.0.1：版本识别加入 BananaOS 0.8.0（适配名单 `0.7.0 / 0.8.0`），体检新增「引擎对账」——打印 `/usr/share/drastic/drastic` 的大小、sha256、版本串并与随包基线比对，一致才算适用、不一致会提示系统换过引擎；文案统一为「0.7.0 / 0.8.0」。已在 0.8.0 真机上完成安装验证
 
 ## 程序指纹
 
@@ -131,6 +129,9 @@ sh force-install.sh   # 目标文件身份不明、install.sh 拒绝时强制写
 `DS_CN_Payload/` 里的三个文件缺一不可、也不能改，否则脚本会报「载荷缺失 / 校验不符」并拒绝执行。
 
 ## 常见问题
+
+**装完进游戏后，菜单里点「DraStic 菜单」没反应，点「保存」提示「DraStic 未写入存档状态」？**
+这两个症状是同一件事：安装替换了 `/data/drastic/drastic`，但当时正在运行的旧 DraStic 进程和它加载过的 `libsuperdrastic.so` 还留在内存里，菜单状态和模拟按键的钩子卡在旧程序上。**重启掌机一次**即可恢复，之后菜单、保存、读档都正常。掌机上 `drastic exited: 137` 也不是崩溃——退出时按设计发 SIGKILL。
 
 **升到 BananaOS 0.8.0 之后汉化会失效吗？**
 不会。0.8.0 的 DraStic 引擎与 0.7.0 是同一份（官方 `drastic.mk` 逐行相同、SuperDrastic 同一个 commit），而且 `run-drastic` 只在 `/data/drastic/drastic` 不存在时才从只读分区拷一份，所以系统升级不会覆盖已装的汉化。升级后跑一次 `sh check.sh`，看「引擎对账」一栏是否为「与随包基线一致」即可确认。
