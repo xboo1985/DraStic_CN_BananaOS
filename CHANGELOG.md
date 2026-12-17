@@ -1,5 +1,22 @@
 # 变更记录
 
+## v0.8.0.1 — 2026-12-17
+
+适配 BananaOS 0.8.0。**载荷未改动**：`drastic.bin` 与 `drastic_stock.bin` 与 0.7.0.1 完全一致（同一 sha256），本版只改文案与体检。
+
+为什么 0.8.0 不需要新的程序载荷：
+
+- 官方 0.8.0 的 `buildroot/package/drastic/drastic.mk` 与 `v0.7.0` 逐行相同：`DRASTIC_VERSION = 1.0`、同一个 `ROCKNIX/packages` 归档地址、同样的安装命令，所以 `/usr/share/drastic/drastic` 仍是 r2.5.2.2 那一份（1,411,424 字节，`1a08d96a…5ef2`）
+- `superdrastic.mk` 两版打的是同一个 commit（`38ddea84c8…`），0.8.0 只把一次性编译改成逐文件编译，钩子行为不变
+- `run-drastic` 的播种逻辑没变：只在 `/data/drastic/drastic` 不存在时才从只读分区拷一份，因此系统升级不会覆盖已装好的汉化
+
+本版改动：
+
+- 版本识别加上 `0.8.0`，适配名单 `0.7.0 / 0.8.0`
+- 体检报告新增「引擎对账」：打印 `/usr/share/drastic/drastic` 的大小、sha256、版本串，与随包基线比对；不一致时明确提示「系统换过引擎」，install 会按未知版本拒绝，可先用 `force-install.sh` 并反馈
+- 全部界面文案从「BananaOS 0.7.0」改为「BananaOS 0.7.0 / 0.8.0」
+- 安装完成的提示补一条：系统升级不会覆盖已装汉化
+
 ## v0.7.0.1 — 2026-12-13
 
 修打包问题：中文程序载荷由 `drastic_v53.bin` 改名为 `drastic.bin`，引擎同步改为按新名查找，并保留旧名回退（`drastic.bin` → `drastic_v53.bin` 依次探测），新旧两种包都能用。

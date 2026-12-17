@@ -1,7 +1,7 @@
 #!/bin/sh
 # =====================================================================
-#  DraStic 中文补丁 · 引擎 0.7.0.1（BananaOS 0.7.0 版）
-#  适用系统：Anbernic RG DS Plus + BananaOS 0.7.0
+#  DraStic 中文补丁 · 引擎 0.8.0.1（BananaOS 0.7.0 / 0.8.0 版）
+#  适用系统：Anbernic RG DS Plus + BananaOS 0.7.0 或 0.8.0
 #  目标程序：/data/drastic/drastic   （运行副本，可被补丁替换）
 #  出厂副本：/usr/share/drastic/drastic（只读根文件系统，仅作还原参考）
 #
@@ -11,10 +11,17 @@
 #    · 「快速前进」六档倍速：none / 1.1x / 1.3x / 1.5x / 2.0x / 2.5x / 3.0x
 #
 #  相对 0.6.x 版汉化包，这一版改的是「怎么装、怎么防闪退、怎么还原」：
-#    · 识别 BananaOS 0.7.0，并在报告里写明系统版本与 SuperDrastic 版本
+#    · 识别 BananaOS 0.7.0 / 0.8.0，并在报告里写明系统版本与 SuperDrastic 版本
 #    · 安装前把现有的即时存档另存一份到 savestates.pre_v070cn/
-#    · 报告里列出「记住了上下屏互换」的游戏（0.7.0 下可能导致启动即闪退）
+#    · 报告里列出「记住了上下屏互换」的游戏（可能导致启动即闪退）
 #    · 入口脚本改用英文文件名，避免中文文件名在终端里变成问号而无法运行
+#
+#  0.8.0.1 相对 0.7.0.1 只改文案与体检，一个字节的载荷都没动：
+#    · 版本识别加上 BananaOS 0.8.0（官方 0.8.0 的 DraStic 引擎与 0.7.0 逐字节相同，
+#      SuperDrastic 也是同一个 commit，所以本包两个版本通用）
+#    · 体检报告新增「引擎对账」：系统自带 /usr/share/drastic/drastic 的大小 / sha256 /
+#      版本串，与随包基线比对，一眼看出系统是不是换过引擎
+#    · 界面文案从「BananaOS 0.7.0」统一改为「BananaOS 0.7.0 / 0.8.0」
 #
 #  用法：
 #      sh ds_cn_patch.sh {install|check|restore|force}
@@ -65,6 +72,11 @@ SHA_V53_OLD=3eced7948cea9c13fe11a1fca34f92d684daf7a3de31f3bb359f09ccbd49f734
 SHA_V53_OLD2=bc9568d43621eaedd3f6189f5343b3225cc6f37681b08c44b090b37e881468e7
 SHA_STOCK=1a08d96a099ba9c0c90a099f49ecb5a32a096709db49c28f7a367c12dfc05ef2
 SIZE_STOCK=1411424
+
+# ---- 适配的系统版本（只作提示，不阻断安装） ----
+# 0.8.0 的 buildroot/package/drastic/drastic.mk 与 v0.7.0 逐行相同（同一个 ROCKNIX 归档、
+# 同样的安装命令），SuperDrastic 也是同一个 commit，所以两个版本共用这一份载荷。
+SUPPORTED_OS="0.7.0 0.8.0"
 
 REPORT=""
 say() { REPORT="$REPORT$1
@@ -325,12 +337,22 @@ check_config() {
 
 # ================================================================= 主流程
 say "============================================================"
-say "  DraStic 中文补丁 · 引擎 0.7.0.1（BananaOS 0.7.0 版）"
+say "  DraStic 中文补丁 · 引擎 0.8.0.1（BananaOS 0.7.0 / 0.8.0 版）"
 say "  目标版本 V53（中文菜单 + 六档倍速 + 800x480 画布）"
 say "============================================================"
 say "  模式 = $MODE"
 say "  目标 = $TARGET"
 say "  系统 = BananaOS $(sys_version)，SuperDrastic $(sd_version)"
+_os=$(sys_version)
+case " $SUPPORTED_OS " in
+	*" $_os "*)
+		say "  适配 = 在适配名单内（$SUPPORTED_OS）"
+		;;
+	*)
+		say "  适配 = [提示] 系统版本 $_os 不在适配名单内（$SUPPORTED_OS）"
+		say "         引擎若没换版本通常仍可用，先看下面的「引擎对账」。"
+		;;
+esac
 say ""
 
 if ! need_tools; then
@@ -386,6 +408,23 @@ if [ -f "$TARGET" ]; then
 else
 	say "  $TARGET"
 	say "    （不存在）"
+fi
+say ""
+say "    --- 引擎对账（系统自带副本 vs 随包基线）---"
+if [ -f "$FIRMWARE_STOCK" ]; then
+	fw_sha=$(sha_of "$FIRMWARE_STOCK")
+	say "      $FIRMWARE_STOCK"
+	say "        $(fsize_of "$FIRMWARE_STOCK") 字节  sha256=$fw_sha  版本串=$(ver_of "$FIRMWARE_STOCK")"
+	if [ "$fw_sha" = "$SHA_STOCK" ]; then
+		say "        => 与随包基线一致：本包适用于当前系统"
+	else
+		say "        => [警告] 与随包基线不一致：系统换过引擎"
+		say "           期望 $SHA_STOCK"
+		say "           install 会判为「未知版本」而拒绝；可先用 force-install.sh，"
+		say "           并把这段信息发给作者出一版适配"
+	fi
+else
+	say "      $FIRMWARE_STOCK 不存在（不是 BananaOS 布局？）"
 fi
 say ""
 
@@ -479,9 +518,11 @@ install|force)
 		say "  结果：安装完成。"
 		say "  ★ 请完全退出 DraStic 再重新打开，才会加载新版本。"
 		say ""
-		say "  ★ BananaOS 0.7.0 下的注意事项："
+		say "  ★ BananaOS 0.7.0 / 0.8.0 下的注意事项："
+		say "    0) 0.8.0 的 DraStic 引擎与 0.7.0 是同一份，本包两个版本通用；"
+		say "       系统升级不会覆盖已装的汉化（引擎放在 /data 就不会被重置）。"
 		say "    1) 中文程序是独立编译的旧版本，官方 SuperDrastic 只对官方原版程序"
-		say "       做过适配；在 0.7.0 上如果出现闪退，运行 restore.sh 即可回到原版。"
+		say "       做过适配；在 0.7.0 / 0.8.0 上如果出现闪退，运行 restore.sh 即可回到原版。"
 		say "    2) 不要读取以前（旧系统或旧汉化版下）保存的即时存档；"
 		say "       请进游戏后重新存一份新的。安装前的旧存档已另存到 savestates.pre_v070cn/。"
 		say "    3) 如果某个游戏一启动就闪退，先在游戏里取消「上下屏互换」再试。"

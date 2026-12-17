@@ -1,20 +1,42 @@
-﻿================================================================
-  DraStic 中文补丁包 · BananaOS 0.7.0 版
-  适用：Anbernic RG DS Plus + BananaOS 0.7.0
+================================================================
+  DraStic 中文补丁包 · BananaOS 0.7.0 / 0.8.0 版  （程序包版本 0.8.0.1）
+  适用：Anbernic RG DS Plus + BananaOS 0.7.0 或 0.8.0
 ================================================================
 
 一、这一版是什么
 
-  这是「RG DS plus· DraStic 补丁包 0.6.1」在 BananaOS 0.7.0 上的适配版。
+  这是「RG DS plus· DraStic 补丁包 0.6.1」在 BananaOS 0.7.0 / 0.8.0 上的适配版。
   中文程序本身与 0.6.x 版汉化包里的完全相同（菜单、选项、按键页全中文，
   六档倍速，菜单画布 800×480），因为作者没有公开中文程序的源码，
-  无法为 0.7.0 重新编译，只能沿用成品程序。
+  无法重新编译，只能沿用成品程序。
 
   这一版改的是「怎么装、怎么防闪退、怎么还原」：
-    1) 识别 BananaOS 0.7.0，报告里写明系统版本和 SuperDrastic 版本。
+    1) 识别 BananaOS 0.7.0 / 0.8.0，报告里写明系统版本和 SuperDrastic 版本。
     2) 安装前把现有即时存档另存一份到 /data/drastic/savestates.pre_v070cn/。
     3) 体检报告里列出「记住了上下屏互换」的游戏。
     4) 入口脚本改用英文文件名，避免中文文件名在终端里变成问号无法运行。
+
+  0.8.0.1 改了什么（只改文字和体检，载荷一个字节都没动）：
+    BananaOS 0.8.0 的 DraStic 引擎与 0.7.0 是同一份 —— 官方 0.8.0 的
+    buildroot/package/drastic/drastic.mk 与 v0.7.0 逐行相同（同一个 ROCKNIX
+    归档、同样的安装命令），SuperDrastic 也是同一个 commit，所以本包两个
+    系统版本通用，不需要为 0.8.0 单独出程序。
+    因此这一版只做三件事：
+      · 版本识别加上 0.8.0，界面文案统一改成「0.7.0 / 0.8.0」；
+      · 体检报告新增「引擎对账」：打印系统自带 /usr/share/drastic/drastic 的
+        大小、sha256、版本串，与随包基线比对。一致 = 本包适用于当前系统；
+        不一致 = 系统换过引擎，install 会以「未知版本」拒绝，报告会提示先用
+        force-install.sh 并联系作者出适配版；
+      · 安装完成的注意事项里补了一条：系统升级不会覆盖已装的汉化。
+
+  0.7.0.1 修了什么：
+    中文程序载荷由 drastic_v53.bin 改名为 drastic.bin；
+    引擎同时认这两个名字，旧包（还是 drastic_v53.bin）照样能用。
+    已在 RG DS Plus 上验证（BananaOS 0.7.0 / SuperDrastic 0.5.0-beta.1-banana.2）：
+    check / 全新安装 / 已是中文版时重复安装 / restore 还原，四项全部通过。
+
+  0.8.0.1 的完整补丁包目录名是 DraStic_CN_BananaOS_v0.8.0.1，
+  和 0.7.0、0.7.0.1 可以并存，互不覆盖。
 
 
 二、怎么用（SSH / 终端）
@@ -25,8 +47,7 @@
 
   进入补丁包所在目录（以放在数据分区为例）：
 
-      cd /data/DraStic_CN_BananaOS_v0.7.0
-
+      cd /data/DraStic_CN_BananaOS_v0.8.0.1
   然后运行其中一个入口：
 
       sh install.sh         安装中文完整版
@@ -45,7 +66,13 @@
     BananaOS 里在 设置 > Nintendo DS > 模拟器 选「superdrastic」才会用到 DraStic；
     默认的 bananads（BananaDS）不受本补丁影响。
 
-三、BananaOS 0.7.0 下的注意事项
+三、BananaOS 0.7.0 / 0.8.0 下的注意事项
+
+  0) 0.8.0 没有换模拟器引擎：官方 0.8.0 的 drastic.mk 与 0.7.0 逐行相同，
+     装在本机的引擎不会因为系统升级被重置（run-drastic 只在
+     /data/drastic/drastic 不存在时才从只读分区拷一份）。所以升到 0.8.0
+     之后，中文版照旧生效，不必重装；重装也只是幂等，不会重复备份。
+     若哪天官方换了引擎，体检报告的「引擎对账」会显示哈希不一致。
 
   1) 中文程序是独立编译的旧版本，官方 SuperDrastic 只对官方原版程序做过适配。
      如果换成中文版后出现闪退，运行  sh restore.sh  即可回到原版。
@@ -84,13 +111,14 @@
   install.sh / check.sh / restore.sh / force-install.sh   四个入口
   README.txt                                              本文件
   DS_CN_Payload/
-    drastic_v53.bin        2,027,520 字节   中文完整版（安装时写进去的程序）
+    drastic.bin            2,027,520 字节   中文完整版（安装时写进去的程序）
+                                          旧名 drastic_v53.bin 同样可用
     drastic_stock.bin      1,411,424 字节   出厂原版（还原兜底）
     ds_cn_patch.sh                           引擎
 
   程序指纹（体检报告里会打印，可以对照）：
 
-    0.6.1 中文完整版（800×480 画布）
+    中文完整版 V53（800×480 画布，文件名 drastic.bin）
         8aae5a762acf0f6891862c30dcf888f190094396af0b20dd6878268a4df48e5f
         2,027,520 字节
 

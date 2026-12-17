@@ -23,28 +23,30 @@
 ## 适用环境
 
 - 设备：Anbernic **RG DS Plus**（RK3568 双屏，两块 1024×768 面板）
-- 系统：**BananaOS 0.7.0**（[Bananalinux/BananaLinux](https://github.com/Bananalinux/BananaLinux)）
+- 系统：**BananaOS 0.7.0 / 0.8.0**（[Bananalinux/BananaLinux](https://github.com/Bananalinux/BananaLinux)）
 - 模拟器：**SuperDrastic**（[Bananalinux/SuperDrastic](https://github.com/Bananalinux/SuperDrastic)）
 - 系统设置里需把 `设置 > Nintendo DS > 模拟器` 选成 **superdrastic**
 
-其它机型 / 其它系统版本未做验证，脚本会先读系统版本再决定是否继续。
+两个系统版本共用同一份载荷：官方 0.8.0 的 `buildroot/package/drastic/drastic.mk` 与 `v0.7.0` 逐行相同（同一个 ROCKNIX 归档、同样的安装命令），SuperDrastic 也是同一个 commit，所以引擎二进制没有变化。
+
+RG DS 机型与其它系统版本未做验证，脚本会先读系统版本与引擎指纹再决定是否继续。
 
 ## 下载
 
-到 [Releases](../../releases) 下载最新 `DraStic_CN_BananaOS_v0.7.0.1.zip`，解压后得到完整补丁包（脚本 + 载荷）。仓库里的源码可以直接看，装机用 Release 里的 zip 更省事。
+到 [Releases](../../releases) 下载最新 `DraStic_CN_BananaOS_v0.8.0.1.zip`，解压后得到完整补丁包（脚本 + 载荷）。仓库里的源码可以直接看，装机用 Release 里的 zip 更省事。
 
 ## 快速开始
 
 **1. 把补丁包放进掌机**
 
-解压后整个 `DraStic_CN_BananaOS_v0.7.0.1` 文件夹复制到掌机的数据分区，例如 `/data/DraStic_CN_BananaOS_v0.7.0.1`。
+解压后整个 `DraStic_CN_BananaOS_v0.8.0.1` 文件夹复制到掌机的数据分区，例如 `/data/DraStic_CN_BananaOS_v0.8.0.1`。
 （SMB 共享下 `\\<掌机IP>\banana` 就是 `/data`，直接拖进去即可。）
 
 **2. 连上掌机**
 
 ```sh
 ssh root@192.168.1.xx
-cd /data/DraStic_CN_BananaOS_v0.7.0.1
+cd /data/DraStic_CN_BananaOS_v0.8.0.1
 ```
 
 **3. 安装**
@@ -84,11 +86,22 @@ sh force-install.sh   # 目标文件身份不明、install.sh 拒绝时强制写
 
 改档当场生效，退回游戏即可，不用重启程序。
 
-## 本版（v0.7.0.1）改了什么
+## 本版（v0.8.0.1）改了什么
 
-中文程序本身沿用 0.6.1 版汉化成品（作者未公开源码，无法为新系统重新编译），这一版改的是**怎么装、怎么防闪退、怎么还原**：
+**载荷一个字节都没动**，`drastic.bin` 与 `drastic_stock.bin` 的 sha256 与 0.7.0.1 完全一致。这一版只改文案与体检：
 
-1. 主动识别 BananaOS 0.7.0，报告里写明系统版本与 SuperDrastic 版本
+1. 版本识别加上 BananaOS 0.8.0，适配名单变成 `0.7.0 / 0.8.0`
+2. 体检报告新增「引擎对账」：打印 `/usr/share/drastic/drastic` 的大小、sha256、版本串，与随包基线比对
+   - 一致 → 本包适用于当前系统
+   - 不一致 → 系统换过引擎，`install.sh` 会按「未知版本」拒绝，报告提示先用 `force-install.sh` 并反馈
+3. 界面文案统一从「BananaOS 0.7.0」改为「BananaOS 0.7.0 / 0.8.0」
+4. 安装完成提示补一条：系统升级不会覆盖已装好的汉化
+
+## 历史版本改了什么
+
+中文程序本身沿用 0.6.1 版汉化成品（作者未公开源码，无法重新编译），此前的版本改的是**怎么装、怎么防闪退、怎么还原**：
+
+1. 主动识别系统版本，报告里写明系统版本与 SuperDrastic 版本
 2. 安装前把现有即时存档备份到 `/data/drastic/savestates.pre_v070cn/`
 3. 体检报告列出「记住了上下屏互换」的游戏，便于排查启动闪退
 4. 入口脚本改用英文文件名，避免中文名在终端里变成问号无法执行
@@ -107,6 +120,9 @@ sh force-install.sh   # 目标文件身份不明、install.sh 拒绝时强制写
 `DS_CN_Payload/` 里的三个文件缺一不可、也不能改，否则脚本会报「载荷缺失 / 校验不符」并拒绝执行。
 
 ## 常见问题
+
+**升到 BananaOS 0.8.0 之后汉化会失效吗？**
+不会。0.8.0 的 DraStic 引擎与 0.7.0 是同一份（官方 `drastic.mk` 逐行相同、SuperDrastic 同一个 commit），而且 `run-drastic` 只在 `/data/drastic/drastic` 不存在时才从只读分区拷一份，所以系统升级不会覆盖已装的汉化。升级后跑一次 `sh check.sh`，看「引擎对账」一栏是否为「与随包基线一致」即可确认。
 
 **装完还是英文？**
 DraStic 在内存里跑，必须完全退出进程再打开；另外确认系统里的 DS 模拟器选的是 `superdrastic` 而不是默认的 `bananads`。
@@ -136,7 +152,7 @@ DraStic 在内存里跑，必须完全退出进程再打开；另外确认系统
 ├── restore.sh            # 入口：还原出厂原版
 ├── force-install.sh      # 入口：目标身份不明时强制安装
 ├── DS_CN_Payload/
-│   ├── ds_cn_patch.sh    # 引擎，全部逻辑在这一个 shell 文件里（约 520 行，纯 POSIX sh）
+│   ├── ds_cn_patch.sh    # 引擎，全部逻辑在这一个 shell 文件里（约 560 行，纯 POSIX sh）
 │   ├── drastic.bin       # 中文程序载荷（校验后写入 /data/drastic/drastic）
 │   └── drastic_stock.bin # 出厂原版兜底
 ├── README.md
