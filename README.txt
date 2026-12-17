@@ -1,5 +1,5 @@
 ================================================================
-  DraStic 中文补丁包 · BananaOS 0.7.0 / 0.8.0 版  （程序包版本 0.8.0.2）
+  DraStic 中文补丁包 · BananaOS 0.7.0 / 0.8.0 版  （程序包版本 0.8.0.3）
   适用：Anbernic RG DS Plus + BananaOS 0.7.0 或 0.8.0
 ================================================================
 
@@ -15,6 +15,22 @@
     2) 安装前把现有即时存档另存一份到 /data/drastic/savestates.pre_v070cn/。
     3) 体检报告里列出「记住了上下屏互换」的游戏。
     4) 入口脚本改用英文文件名，避免中文文件名在终端里变成问号无法运行。
+
+  0.8.0.3 修了什么（载荷一个字节没动，改的是脚本行为）：
+    现象：装完汉化后，点开任意 NDS 游戏，一两秒就退回菜单，
+          /data/banana/logs/banana-ui.log 里是
+              ***Failed to load system file drastic_bios_arm9.bin.
+              FATAL: Could not load system files.
+    原因：BananaOS 的 run-drastic 只在 /data/drastic/drastic 「不存在」时，才把
+          /usr/share/drastic 下的 system/、game_database.xml、usrcheat.dat 复制到
+          /data/drastic（首次运行播种）。本补丁在那之前就把 drastic 放了进去，
+          播种那一段被整段跳过，/data/drastic/system/ 一直是空的 —— DraStic 找不到
+          BIOS，任何游戏都是启动即退回。重刷系统、清空 /data 后重装补丁最容易踩到。
+    改法：install.sh / force-install.sh / restore.sh 现在都会先补齐缺失的数据文件
+          （只补缺的，已有的一个字节都不动）；体检报告新增「数据目录完整性」；
+          安装完成提示新增第 5 条。
+    已经装好并在正常玩的机器不用重装；重刷过系统的、或遇到上面症状的，跑一次
+    install.sh 即可。
 
   0.8.0.2 改了什么（只改文字，脚本逻辑和载荷都没动）：
     真机上踩到的一件事：装完只重开 DraStic 程序是不够的。安装替换的是
@@ -43,7 +59,7 @@
     已在 RG DS Plus 上验证（BananaOS 0.7.0 / SuperDrastic 0.5.0-beta.1-banana.2）：
     check / 全新安装 / 已是中文版时重复安装 / restore 还原，四项全部通过。
 
-  0.8.0.2 的完整补丁包目录名是 DraStic_CN_BananaOS_v0.8.0.2，
+  0.8.0.3 的完整补丁包目录名是 DraStic_CN_BananaOS_v0.8.0.3，
   和 0.7.0、0.7.0.1 可以并存，互不覆盖。
 
 
@@ -55,7 +71,7 @@
 
   进入补丁包所在目录（以放在数据分区为例）：
 
-      cd /data/DraStic_CN_BananaOS_v0.8.0.2
+      cd /data/DraStic_CN_BananaOS_v0.8.0.3
   然后运行其中一个入口：
 
       sh install.sh         安装中文完整版
@@ -96,6 +112,10 @@
   4) 装完务必重启掌机一次。只重开 DraStic 程序的话，旧进程和它加载过的
      libsuperdrastic.so 会把菜单卡住，表现为菜单里点「DraStic 菜单」没反应、
      点「保存」提示「DraStic 未写入存档状态」；重启后即恢复，与汉化包无关。
+
+  5) 如果所有游戏都是「点开就退回」，看体检报告的「数据目录完整性」：
+     system/ 缺文件时 DraStic 会报 Could not load system files 并秒退，
+     运行一次 install.sh 会自动补齐（与汉化无关，原版同样会这样）。
 
 四、六档倍速怎么用
 

@@ -1,5 +1,28 @@
 # 变更记录
 
+## v0.8.0.3 — 2026-12-17
+
+修「装完汉化后一个游戏都打不开」。载荷仍与 0.7.0.1 起完全一致，改的是脚本行为。
+
+**现象**：点开任意 NDS 游戏一两秒就退回菜单，`/data/banana/logs/banana-ui.log` 里是
+
+```
+***Failed to load system file drastic_bios_arm9.bin.
+FATAL: Could not load system files.
+```
+
+**原因**：BananaOS 的 `run-drastic` 只在 `/data/drastic/drastic` **不存在**时，才把 `/usr/share/drastic` 下的 `system/`、`game_database.xml`、`usrcheat.dat` 复制到 `/data/drastic`（首次运行播种）。本补丁在那之前就写入了 `drastic`，播种整段被跳过，`/data/drastic/system/` 一直是空的 —— DraStic 找不到 BIOS，任何游戏启动即退回。重刷系统、清空 `/data` 后重装补丁最容易踩到。
+
+**改动**：
+
+- `install.sh` / `force-install.sh` / `restore.sh` 在动引擎前先补齐缺失的数据文件，只补缺的，已有的一个字节都不动
+- 体检报告新增「数据目录完整性」，逐项列出 `system/drastic_bios_arm9.bin`、`drastic_bios_arm7.bin`、`game_database.xml`、`usrcheat.dat` 是否在，缺了提示跑一次 `install.sh`
+- 安装完成提示新增第 5 条，把「所有游戏点开就退回」指向这一节
+
+**真机验证**（RG DS Plus / BananaOS 0.8.0，TF 卡 NDS ROM 实测）：补齐前 `FATAL: Could not load system files`、游戏 2 秒退回；补齐后同一 ROM 能进入游戏并跑起 recompiler（`Performing recompiler base block translation`），`check.sh` 报「数据目录完整」「引擎对账一致」「身份 V53」。
+
+已装好并在正常玩的机器无需重装。
+
 ## v0.8.0.2 — 2026-12-17
 
 **纯文案版本**：脚本逻辑一行没改，载荷 `drastic.bin` / `drastic_stock.bin` 与 0.7.0.1 起完全一致（同一 sha256）。

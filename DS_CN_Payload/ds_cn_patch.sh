@@ -1,6 +1,6 @@
 #!/bin/sh
 # =====================================================================
-#  DraStic 中文补丁 · 引擎 0.8.0.2（BananaOS 0.7.0 / 0.8.0 版）
+#  DraStic 中文补丁 · 引擎 0.8.0.3（BananaOS 0.7.0 / 0.8.0 版）
 #  适用系统：Anbernic RG DS Plus + BananaOS 0.7.0 或 0.8.0
 #  目标程序：/data/drastic/drastic   （运行副本，可被补丁替换）
 #  出厂副本：/usr/share/drastic/drastic（只读根文件系统，仅作还原参考）
@@ -28,6 +28,14 @@
 #      只重开程序时，旧进程与已加载的 libsuperdrastic.so 会把菜单卡住，表现为
 #      菜单里点「DraStic 菜单」没反应、点「保存」提示「DraStic 未写入存档状态」
 #    · 注意事项新增第 4 条说明这件事
+#
+#  0.8.0.3 修「装完后一个游戏都打不开」，其余沿用 0.8.0.2 的文案：
+#    · 原因：BananaOS 的 run-drastic 只在 /data/drastic/drastic 不存在时，才把
+#      /usr/share/drastic 下的 system/ 等文件播种过去。本补丁在首次运行前就放了
+#      drastic 进去，播种被整段跳过，system/ 一直是空的 —— DraStic 报
+#      FATAL: Could not load system files，任何游戏都是启动即退回
+#    · install / force / restore 现在都会先补齐缺失的数据文件（已有的一个都不动），
+#      check 会报告数据目录完整性
 #
 #  用法：
 #      sh ds_cn_patch.sh {install|check|restore|force}
@@ -158,6 +166,71 @@ ensure_rw() {
 	fi
 	say "  [失败] 仍然不可写：$d"
 	return 1
+}
+
+# ---------------------------------------------------------------- 数据目录补齐
+# BananaOS 的 run-drastic 只在 /data/drastic/drastic 不存在时，才把 /usr/share/drastic 下的
+# 文件复制过去（首次运行播种）。本补丁在第一次运行之前就把 drastic 放了进去，那一步就被整段
+# 跳过，于是 system/ 一直空着 —— DraStic 启动即 FATAL: Could not load system files，
+# 任何游戏都打不开。这里按同样的规则补齐：只补缺失的，已有的一个字节都不动。
+FW_DIR=$(dirname "$FIRMWARE_STOCK")
+seed_missing() {	# <源> <目标>；补上了返回 0
+	[ -e "$1" ] || return 1
+	[ -e "$2" ] && return 1
+	cp -a "$1" "$2" 2>/dev/null || return 1
+	say "  补齐 $(echo "$2" | sed "s|^$DRDIR/||")"
+	return 0
+}
+seed_data() {
+	[ -d "$FW_DIR" ] || { say "  $FW_DIR 不存在，跳过数据目录补齐"; return 0; }
+	[ -d "$DRDIR" ] || mkdir -p "$DRDIR" 2>/dev/null
+	[ -d "$DRDIR" ] || { say "  [失败] 无法创建 $DRDIR"; return 1; }
+	n=0
+	for f in "$FW_DIR"/*; do
+		[ -e "$f" ] || continue
+		b=${f##*/}
+		if [ -d "$f" ]; then
+			mkdir -p "$DRDIR/$b" 2>/dev/null
+			for g in "$f"/*; do
+				[ -e "$g" ] || continue
+				seed_missing "$g" "$DRDIR/$b/${g##*/}" && n=$((n + 1))
+			done
+		else
+			seed_missing "$f" "$DRDIR/$b" && n=$((n + 1))
+		fi
+	done
+	sync
+	if [ "$n" = "0" ]; then
+		say "  数据目录完整，无需补齐"
+	else
+		say "  已从 $FW_DIR 补齐 $n 个缺失文件（原有的没动）"
+	fi
+	return 0
+}
+# 体检：缺了会「进游戏立刻退回」，但缺的是系统文件，不是汉化
+check_data() {
+	say "    --- 数据目录完整性（缺 system/ 会一进游戏就退回）---"
+	miss=0
+	for f in "$FW_DIR"/system/drastic_bios_arm9.bin "$FW_DIR"/system/drastic_bios_arm7.bin "$FW_DIR"/game_database.xml "$FW_DIR"/usrcheat.dat; do
+		[ -f "$f" ] || continue
+		b=${f##*/}
+		case "$f" in
+		*/system/*) t="$DRDIR/system/$b" ;;
+		*) t="$DRDIR/$b" ;;
+		esac
+		if [ -e "$t" ]; then
+			say "      $t  在"
+		else
+			say "      $t  [缺失]"
+			miss=$((miss + 1))
+		fi
+	done
+	if [ "$miss" = "0" ]; then
+		say "      => 齐全"
+	else
+		say "      => [提示] 缺 $miss 个：这不是汉化的问题。运行一次 install.sh 会自动补齐；"
+		say "         也可以在掌机上手工复制：cp -a $FW_DIR/system/. $DRDIR/system/"
+	fi
 }
 
 # ---------------------------------------------------------------- 即时存档备份
@@ -343,7 +416,7 @@ check_config() {
 
 # ================================================================= 主流程
 say "============================================================"
-say "  DraStic 中文补丁 · 引擎 0.8.0.2（BananaOS 0.7.0 / 0.8.0 版）"
+say "  DraStic 中文补丁 · 引擎 0.8.0.3（BananaOS 0.7.0 / 0.8.0 版）"
 say "  目标版本 V53（中文菜单 + 六档倍速 + 800x480 画布）"
 say "============================================================"
 say "  模式 = $MODE"
@@ -433,6 +506,8 @@ else
 	say "      $FIRMWARE_STOCK 不存在（不是 BananaOS 布局？）"
 fi
 say ""
+check_data
+say ""
 
 # ---------------------------------------------------------------- 2) 环境
 say "[2/3] 环境体检"
@@ -472,6 +547,8 @@ install)
 		rc=1
 	else
 		id=$(ident "$TARGET")
+		say "  --- 先补齐数据目录（只读补齐，不改配置）---"
+		seed_data || rc=$?
 		case "$id" in
 		V53)
 			say "  已是中文完整版（V53），无需处理"
@@ -502,6 +579,8 @@ force)
 		say "  [失败] 中文版载荷不可信，拒绝写入。请重新完整复制 DS_CN_Payload 后重试。"
 		rc=1
 	else
+		say "  --- 先补齐数据目录（只读补齐，不改配置）---"
+		seed_data || rc=$?
 		backup_savestates
 		say "  强制安装：即使目标身份不明也写入（已先备份）"
 		write_target "$PAY_V53" "$SHA_V53" "中文完整版 V53" || rc=$?
@@ -509,6 +588,8 @@ force)
 	;;
 restore)
 	do_restore || rc=$?
+	say "  --- 补齐数据目录（还原后同样需要，否则一进游戏就退回）---"
+	[ "$rc" = "0" ] && { seed_data || rc=$?; }
 	;;
 *)
 	say "    [失败] 未知模式 $MODE"
@@ -535,6 +616,9 @@ install|force)
 		say "    4) 装完务必重启掌机一次：只重开程序不够，旧进程和它加载过的"
 		say "       libsuperdrastic.so 会把菜单卡住 —— 表现为菜单里点「DraStic 菜单」"
 		say "       没反应、点「保存」提示「DraStic 未写入存档状态」。重启即恢复。"
+		say "    5) 如果所有游戏都是「点开就退回」，看体检报告的数据目录完整性："
+		say "       system/ 缺文件时 DraStic 会报 Could not load system files 并秒退。"
+		say "       运行一次 install.sh 会自动补齐（与汉化无关，原版同样会这样）。"
 		say ""
 		say "  装好之后怎么用倍速："
 		say "    进游戏 -> 按 M 键开菜单 -> 更改选项 -> 快速前进"

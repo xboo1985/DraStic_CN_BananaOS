@@ -44,20 +44,20 @@
 
 ## 下载
 
-到 [Releases](../../releases) 下载最新 `DraStic_CN_BananaOS_v0.8.0.2.zip`，解压后得到完整补丁包（脚本 + 载荷）。仓库里的源码可以直接看，装机用 Release 里的 zip 更省事。
+到 [Releases](../../releases) 下载最新 `DraStic_CN_BananaOS_v0.8.0.3.zip`，解压后得到完整补丁包（脚本 + 载荷）。仓库里的源码可以直接看，装机用 Release 里的 zip 更省事。
 
 ## 快速开始
 
 **1. 把补丁包放进掌机**
 
-解压后整个 `DraStic_CN_BananaOS_v0.8.0.2` 文件夹复制到掌机的数据分区，例如 `/data/DraStic_CN_BananaOS_v0.8.0.2`。
+解压后整个 `DraStic_CN_BananaOS_v0.8.0.3` 文件夹复制到掌机的数据分区，例如 `/data/DraStic_CN_BananaOS_v0.8.0.3`。
 （SMB 共享下 `\\<掌机IP>\banana` 就是 `/data`，直接拖进去即可。）
 
 **2. 连上掌机**
 
 ```sh
 ssh root@192.168.1.xx
-cd /data/DraStic_CN_BananaOS_v0.8.0.2
+cd /data/DraStic_CN_BananaOS_v0.8.0.3
 ```
 
 **3. 安装**
@@ -97,13 +97,26 @@ sh force-install.sh   # 目标文件身份不明、install.sh 拒绝时强制写
 
 改档当场生效，退回游戏即可，不用重启程序。
 
-## 本版（v0.8.0.2）改了什么
+## 本版（v0.8.0.3）改了什么
 
-**纯粹改文案，脚本逻辑和载荷都没动**：`drastic.bin` 与 `drastic_stock.bin` 的 sha256 从 0.7.0.1 起一直没变。这一版只把真机上踩到的一件事写清楚：
+修一个真机上「装完汉化后**一个游戏都打不开**」的问题。载荷仍然一个字节没动，改的是脚本行为：
 
-1. 安装完成后的提示从「完全退出 DraStic 再重新打开」改为「**重启掌机一次**」。实测发现只重开程序不够：安装时替换的是 `/data/drastic/drastic`，但正在跑的旧进程和它已加载的 `libsuperdrastic.so` 会把菜单状态卡住，表现为菜单里点「DraStic 菜单」没反应、点「保存」提示「DraStic 未写入存档状态」
-2. 常见问题新增对应条目，说明这个现象和汉化包无关，重启即可恢复
-3. 其余文案、README 同步版本号
+**现象**：点开任意 NDS 游戏，等一两秒就退回菜单，`/data/banana/logs/banana-ui.log` 里是
+
+```
+***Failed to load system file drastic_bios_arm9.bin.
+FATAL: Could not load system files.
+```
+
+**原因**：BananaOS 的 `run-drastic` 只在 `/data/drastic/drastic` **不存在**时，才把 `/usr/share/drastic` 下的 `system/`、`game_database.xml`、`usrcheat.dat` 复制到 `/data/drastic`（首次运行播种）。本补丁在这之前就把 `drastic` 放了进去，播种那一段被整段跳过，`/data/drastic/system/` 一直是空的 —— DraStic 找不到 BIOS，任何游戏都是启动即退回。重刷系统、清空 `/data` 之后重装补丁最容易踩到。
+
+**改法**：
+
+1. `install.sh` / `force-install.sh` / `restore.sh` 现在都会先补齐缺失的数据文件，只补缺的、已有的一律不动
+2. 体检报告新增「数据目录完整性」：列出 `system/drastic_bios_arm9.bin`、`drastic_bios_arm7.bin`、`game_database.xml`、`usrcheat.dat` 是否在，缺了直接提示跑一次 `install.sh`
+3. 安装完成提示新增第 5 条，把「所有游戏点开就退回」指向这一节
+
+已经装好并在正常玩的机器**不用重装**；重刷过系统、或遇到上述症状的，跑一次 `install.sh` 即可。
 
 ## 历史版本改了什么
 
@@ -115,6 +128,7 @@ sh force-install.sh   # 目标文件身份不明、install.sh 拒绝时强制写
 4. 入口脚本改用英文文件名，避免中文名在终端里变成问号无法执行
 5. v0.7.0.1：中文载荷改名为 `drastic.bin`，引擎按新名查找并兼容旧名 `drastic_v53.bin`；已在真机跑通 check / 全新安装 / 重复安装 / 还原四项验证
 6. v0.8.0.1：版本识别加入 BananaOS 0.8.0（适配名单 `0.7.0 / 0.8.0`），体检新增「引擎对账」——打印 `/usr/share/drastic/drastic` 的大小、sha256、版本串并与随包基线比对，一致才算适用、不一致会提示系统换过引擎；文案统一为「0.7.0 / 0.8.0」。已在 0.8.0 真机上完成安装验证
+7. v0.8.0.2：纯文案。安装 / 还原后的提示改为「重启掌机一次」——真机上只重开程序时，旧进程与已加载的 `libsuperdrastic.so` 会把菜单卡住（点「DraStic 菜单」没反应、点「保存」提示「未写入存档状态」），重启即恢复
 
 ## 程序指纹
 
@@ -129,6 +143,9 @@ sh force-install.sh   # 目标文件身份不明、install.sh 拒绝时强制写
 `DS_CN_Payload/` 里的三个文件缺一不可、也不能改，否则脚本会报「载荷缺失 / 校验不符」并拒绝执行。
 
 ## 常见问题
+
+**所有游戏点开一两秒就退回菜单，日志里是 `FATAL: Could not load system files`？**
+`/data/drastic/system/` 缺 BIOS。BananaOS 只在 `drastic` 不存在时才播种这些文件，补丁提前放了 `drastic`，播种就被跳过。**跑一次 `install.sh`** 会自动补齐（v0.8.0.3 起）；体检报告的「数据目录完整性」一节能直接看出缺哪几个。
 
 **装完进游戏后，菜单里点「DraStic 菜单」没反应，点「保存」提示「DraStic 未写入存档状态」？**
 这两个症状是同一件事：安装替换了 `/data/drastic/drastic`，但当时正在运行的旧 DraStic 进程和它加载过的 `libsuperdrastic.so` 还留在内存里，菜单状态和模拟按键的钩子卡在旧程序上。**重启掌机一次**即可恢复，之后菜单、保存、读档都正常。掌机上 `drastic exited: 137` 也不是崩溃——退出时按设计发 SIGKILL。
