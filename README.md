@@ -38,7 +38,7 @@ sh install.sh
 脚本会校验二进制、找到 `/banana/drastic` 或 `/storage/.config/drastic`、备份原版为
 `drastic.orig.bak`、原子替换，并把 `threaded_3d` 改为 `0`。
 
-**只有 SFTP（RG DS 掌机）：** 先把原版 `drastic` 下载到本地留底，上传新 `drastic` 为临时名再重命名覆盖，
+**只有（RG DS 掌机）：** 先把原版 `drastic` 下载到本地留底，上传新 `drastic` 为临时名再重命名覆盖，
 然后把 `config/drastic.cfg` 里的 `threaded_3d` 改成 `0`。详见包内 `README.md`。
 
 **卸载还原：** `sh uninstall.sh`，会把原版和原配置放回去，游戏存档与 `usrcheat.dat` 不改动。
