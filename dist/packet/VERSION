@@ -1,0 +1,10 @@
+name=drastic-cjk-bananaos
+version=1.0
+base=DraStic r2.5.2.2
+source_md5=e1140dd6f7220d7a9949270119155664
+source_size=1411424
+build_md5=cc3c4a447f7c956940c2ed3c8d784d9c
+build_size=2403166
+target=BananaOS 0.8.1 / ROCKNIX (AArch64 Linux, 800x480)
+layout=settings-left-aligned
+features=chinese-menu,chinese-cheat-ui,stock-speed-override

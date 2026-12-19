@@ -1,0 +1,16 @@
+# DraStic 中文汉化版 —— 关键配置参考值
+# 注意：这只是片段，请勿用它直接覆盖你的完整 drastic.cfg。
+# 只把下面几项按需要合并进你现有的 /banana/drastic/config/drastic.cfg。
+
+# 关闭快进开关本身，加速完全交给原版 Speed override（clock_speed）
+fast_forward=0
+
+# 原版 Speed override：3 对应约 200%（这是真机验证过不掉帧的档位）
+# 其他可选值请参照系统自带的英文版 DraStic
+clock_speed=3
+
+# 跳帧策略：2 为验证过的值
+frameskip_type=2
+
+# 必须保持 0。汉化渲染层与多线程 3D 冲突，开启后部分游戏会闪退
+threaded_3d=0

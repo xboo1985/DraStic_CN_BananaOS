@@ -1,8 +1,29 @@
-# 运行期产物，不入库
-DraStic_CN_Result.txt
-*.bak
+# ---- vendor binary: NEVER commit this ------------------------------------
+# You must supply your own unmodified copy (see NOTICE.md).
+drastic
+drastic.*
+!drastic.cjk.example
+!dist/packet/drastic.cfg.recommended
 
-# 系统杂项
+# ---- build outputs ------------------------------------------------------
+build/
+*.o
+*.elf
+*.cjk
+
+# ---- release assets: distributed on GitHub Releases, not in git ----------
+*.zip
+source.tar.gz
+
+# ---- python -------------------------------------------------------------
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ---- editors / os -------------------------------------------------------
+.vscode/
+.idea/
 .DS_Store
 Thumbs.db
 desktop.ini

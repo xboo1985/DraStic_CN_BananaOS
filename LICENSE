@@ -1,9 +1,6 @@
 MIT License
 
-Copyright (c) 2026 DraStic_CN_BananaOS contributors
-
-本许可证适用于本仓库中的**脚本与文档**（install.sh、check.sh、restore.sh、
-force-install.sh、DS_CN_Payload/ds_cn_patch.sh、README.md、CHANGELOG.md 等）。
+Copyright (c) 2026 Jario Daf <44406005+JarioDaf@users.noreply.github.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -23,17 +20,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-----------------------------------------------------------------------
-例外说明（二进制程序，不适用 MIT 许可）
-----------------------------------------------------------------------
+---
 
-DS_CN_Payload/drastic_stock.bin
-    由 BananaOS 随系统提供的 SuperDrastic / DraStic 原版程序，
-    仅用于还原兜底，版权归 DraStic 作者（Exophase）及相关权利人所有。
-
-DS_CN_Payload/drastic_v53.bin
-    第三方制作的 DraStic 简体中文界面构建，版权归其制作方与原程序作者所有，
-    本仓库仅为兼容性适配与分发便利而收录，不主张任何权利。
-
-本仓库不包含、不分发任何 ROM、BIOS、游戏数据或商业密钥。
-如权利人认为上述二进制的收录不妥，请提交 Issue，将立即移除。
+This license covers only the source code, tools and documentation authored for
+this project. It does not cover, and does not grant any rights in, the DraStic
+executable this toolchain patches. The bitmap font data in `assets/` comes from
+GNU Unifont and is distributed under the SIL Open Font License 1.1, not under
+this license; see `assets/OFL-1.1.txt`, `assets/README.md` and NOTICE.md.
