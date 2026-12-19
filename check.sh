@@ -1,5 +1,5 @@
 #!/bin/sh
-# DraStic 中文补丁（BananaOS 0.7.0 / 0.8.0 版）· 体检（只看不改）
+# DraStic 中文补丁（BananaOS 0.7.0 / 0.8.0 / 0.8.1 版）· 体检（只看不改）
 # 用法：sh check.sh
 here="$(cd "$(dirname "$0")" || exit; pwd)"
 engine="$here/DS_CN_Payload/ds_cn_patch.sh"

@@ -1,5 +1,26 @@
 # 变更记录
 
+## v0.8.1.0 — 2026-12-19
+
+适配 BananaOS **0.8.1**。**载荷未改动**：`drastic.bin`（2,027,520 字节 / `8aae5a76…8e5f`）与 `drastic_stock.bin`（1,411,424 字节 / `1a08d96a…5ef2`）与 0.7.0.1 起完全一致，本版只改版本名单与文案。
+
+为什么 0.8.1 不需要新载荷（上游核对，2026-12-19）：
+
+- GitHub compare `v0.8.0...v0.8.1` 共 7 个文件改动：`.github/workflows/ci.yml`、`VERSION`、`buildroot/board/rgds/post-image.sh`、`docs/0.8.1.md`、`system/rootfs/usr/libexec/banana/firstboot`、`system/tests/gpt-test.py`、`tools/banana-gpt.py` —— 全是 SD 卡分区表启动修复
+- `drastic.mk`、`superdrastic.mk`、`run-drastic`、`run-nds` 均未改动，引擎仍是随包基线
+- `run-drastic` 首次播种仍以 `/data/drastic/drastic` 存在为门槛，0.8.0.3 的 `seed_data` 补齐逻辑继续适用
+
+本版改动：
+
+- `SUPPORTED_OS` 从 `0.7.0 0.8.0` 扩为 `0.7.0 0.8.0 0.8.1`，在 0.8.1 上直接判「适配 = 在适配名单内」，不再出现「不在适配名单内」提示
+- 引擎 banner、入口脚本头部注释、安装完成注意事项统一为「BananaOS 0.7.0 / 0.8.0 / 0.8.1」
+- README / README.txt / CHANGELOG 同步
+
+验证（2026-12-19，PC 沙箱模拟 `VERSION_ID=0.8.1`，Git bash）：
+
+- 5 个脚本 `bash -n` 全部通过
+- 空数据目录沙箱（`DS_CN_T_MAIN` / `DS_CN_CFGDIR` / `DS_CN_FIRMWARE_STOCK` 指向临时目录）：`check` 判「适配 = 在适配名单内（0.7.0 0.8.0 0.8.1）」、数据目录提示缺 4 个 → `install` 补齐 8 个缺失文件并写入 V53（`8aae5a76…8e5f`，2,027,520 字节）→ 复检「身份=V53」「数据目录齐全」「引擎对账一致」→ 重复 `install` 幂等 → `restore` 回到 `1a08d96a…5ef2` → `force` 再写入 V53
+
 ## v0.8.0.3 — 2026-12-17
 
 修「装完汉化后一个游戏都打不开」。载荷仍与 0.7.0.1 起完全一致，改的是脚本行为。

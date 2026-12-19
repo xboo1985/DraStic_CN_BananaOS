@@ -1,7 +1,7 @@
 #!/bin/sh
 # =====================================================================
-#  DraStic 中文补丁 · 引擎 0.8.0.3（BananaOS 0.7.0 / 0.8.0 版）
-#  适用系统：Anbernic RG DS Plus + BananaOS 0.7.0 或 0.8.0
+#  DraStic 中文补丁 · 引擎 0.8.1.0（BananaOS 0.7.0 / 0.8.0 / 0.8.1 版）
+#  适用系统：Anbernic RG DS / RG DS Plus + BananaOS 0.7.0、0.8.0 或 0.8.1
 #  目标程序：/data/drastic/drastic   （运行副本，可被补丁替换）
 #  出厂副本：/usr/share/drastic/drastic（只读根文件系统，仅作还原参考）
 #
@@ -11,7 +11,7 @@
 #    · 「快速前进」六档倍速：none / 1.1x / 1.3x / 1.5x / 2.0x / 2.5x / 3.0x
 #
 #  相对 0.6.x 版汉化包，这一版改的是「怎么装、怎么防闪退、怎么还原」：
-#    · 识别 BananaOS 0.7.0 / 0.8.0，并在报告里写明系统版本与 SuperDrastic 版本
+#    · 识别 BananaOS 0.7.0 / 0.8.0 / 0.8.1，并在报告里写明系统版本与 SuperDrastic 版本
 #    · 安装前把现有的即时存档另存一份到 savestates.pre_v070cn/
 #    · 报告里列出「记住了上下屏互换」的游戏（可能导致启动即闪退）
 #    · 入口脚本改用英文文件名，避免中文文件名在终端里变成问号而无法运行
@@ -36,6 +36,12 @@
 #      FATAL: Could not load system files，任何游戏都是启动即退回
 #    · install / force / restore 现在都会先补齐缺失的数据文件（已有的一个都不动），
 #      check 会报告数据目录完整性
+#
+#  0.8.1.0 适配 BananaOS 0.8.1，仍只改版本识别与文案，载荷一个字节都没动：
+#    · 版本名单加上 0.8.1（官方 0.8.1 相对 0.8.0 只动了 GPT 引导修复相关 7 个文件，
+#      drastic.mk / superdrastic.mk / run-drastic / run-nds 都没改，引擎与随包基线相同）
+#    · run-drastic 的首次数据播种仍以 /data/drastic/drastic 存在为前提，本包的
+#      seed_data 继续负责补齐 system/ 等文件
 #
 #  用法：
 #      sh ds_cn_patch.sh {install|check|restore|force}
@@ -89,8 +95,10 @@ SIZE_STOCK=1411424
 
 # ---- 适配的系统版本（只作提示，不阻断安装） ----
 # 0.8.0 的 buildroot/package/drastic/drastic.mk 与 v0.7.0 逐行相同（同一个 ROCKNIX 归档、
-# 同样的安装命令），SuperDrastic 也是同一个 commit，所以两个版本共用这一份载荷。
-SUPPORTED_OS="0.7.0 0.8.0"
+# 同样的安装命令），SuperDrastic 也是同一个 commit；v0.8.1 相对 v0.8.0 只改了 GPT 引导修复
+# 相关的 7 个文件（VERSION / firstboot / post-image.sh / ci.yml / 文档 / 两个 GPT 工具），
+# drastic.mk、superdrastic.mk、run-drastic、run-nds 均无改动，所以三个版本共用这一份载荷。
+SUPPORTED_OS="0.7.0 0.8.0 0.8.1"
 
 REPORT=""
 say() { REPORT="$REPORT$1
@@ -416,7 +424,7 @@ check_config() {
 
 # ================================================================= 主流程
 say "============================================================"
-say "  DraStic 中文补丁 · 引擎 0.8.0.3（BananaOS 0.7.0 / 0.8.0 版）"
+say "  DraStic 中文补丁 · 引擎 0.8.1.0（BananaOS 0.7.0 / 0.8.0 / 0.8.1 版）"
 say "  目标版本 V53（中文菜单 + 六档倍速 + 800x480 画布）"
 say "============================================================"
 say "  模式 = $MODE"
@@ -605,11 +613,11 @@ install|force)
 		say "  结果：安装完成。"
 		say "  ★ 请重启掌机一次（只重开程序不够，见第 4 条）。"
 		say ""
-		say "  ★ BananaOS 0.7.0 / 0.8.0 下的注意事项："
-		say "    0) 0.8.0 的 DraStic 引擎与 0.7.0 是同一份，本包两个版本通用；"
+		say "  ★ BananaOS 0.7.0 / 0.8.0 / 0.8.1 下的注意事项："
+		say "    0) 0.7.0 / 0.8.0 / 0.8.1 的 DraStic 引擎是同一份，本包三个版本通用；"
 		say "       系统升级不会覆盖已装的汉化（引擎放在 /data 就不会被重置）。"
 		say "    1) 中文程序是独立编译的旧版本，官方 SuperDrastic 只对官方原版程序"
-		say "       做过适配；在 0.7.0 / 0.8.0 上如果出现闪退，运行 restore.sh 即可回到原版。"
+		say "       做过适配；在 0.7.0 / 0.8.0 / 0.8.1 上如果出现闪退，运行 restore.sh 即可回到原版。"
 		say "    2) 不要读取以前（旧系统或旧汉化版下）保存的即时存档；"
 		say "       请进游戏后重新存一份新的。安装前的旧存档已另存到 savestates.pre_v070cn/。"
 		say "    3) 如果某个游戏一启动就闪退，先在游戏里取消「上下屏互换」再试。"

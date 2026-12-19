@@ -1,5 +1,5 @@
 #!/bin/sh
-# DraStic 中文补丁（BananaOS 0.7.0 / 0.8.0 版）· 强制安装中文完整版 V53（身份不明时使用）
+# DraStic 中文补丁（BananaOS 0.7.0 / 0.8.0 / 0.8.1 版）· 强制安装中文完整版 V53（身份不明时使用）
 # 用法：sh force-install.sh
 here="$(cd "$(dirname "$0")" || exit; pwd)"
 engine="$here/DS_CN_Payload/ds_cn_patch.sh"

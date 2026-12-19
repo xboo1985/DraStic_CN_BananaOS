@@ -31,7 +31,7 @@
 
 **RG DS 与 RG DS Plus 共用同一套构建**：两份构建配置（`banana_rgds_defconfig` / `banana_rgds_plus_defconfig`）只差 `POST_SCRIPT_ARGS`（板型名）和 `ROCKNIX_EXTRA_FIRMWARE` 两行，`BR2_PACKAGE_DRASTIC`、`BR2_PACKAGE_SUPERDRASTIC` 相同，模拟器补丁也不分板型 —— 两个机型的 `/usr/share/drastic/drastic` 应当是同一个二进制（同一指纹 `1a08d96a…5ef2`），补丁脚本本身也不判断板型。SuperDrastic 的显示路径是分辨率无关的（DraStic 菜单 800×480 纹理由硬件缩放到面板），所以 RG DS 上不会裁边，只是 800→640 缩 0.8 倍，菜单字比 Plus 上小一些——英文原版同样是 800×480，表现一致。RG DS 机型**未做真机实测**（手头机器是 RG DS Plus）。
 
-脚本会先读系统版本与引擎指纹再决定是否继续。**注意**：v0.8.0.3 包内的版本识别名单仍是 `0.7.0 / 0.8.0`，在 0.8.1 上 `check.sh` / `install.sh` 会先打一行「[提示] 系统版本 0.8.1 不在适配名单内」，这只是提示、不拦截；只要接下来的「引擎对账」显示「与随包基线一致」，就可以照常安装。
+脚本会先读系统版本与引擎指纹再决定是否继续。**版本识别**：v0.8.1.0 起适配名单为 `0.7.0 / 0.8.0 / 0.8.1`，三个版本都在名单内；更早的 v0.8.0.3 包在 0.8.1 上会先打一行「[提示] 系统版本 0.8.1 不在适配名单内」，只是提示、不拦截。
 
 RG DS 上未实测；0.7.0 / 0.8.0 / 0.8.1 以外的系统版本也未做验证。
 
@@ -53,20 +53,20 @@ RG DS 的核对依据（2026-12-19，上游核对，未上机实测）：[`banan
 
 ## 下载
 
-到 [Releases](../../releases) 下载最新 `DraStic_CN_BananaOS_v0.8.0.3.zip`，解压后得到完整补丁包（脚本 + 载荷）。仓库里的源码可以直接看，装机用 Release 里的 zip 更省事。
+到 [Releases](../../releases) 下载最新 `DraStic_CN_BananaOS_v0.8.1.0.zip`，解压后得到完整补丁包（脚本 + 载荷）。仓库里的源码可以直接看，装机用 Release 里的 zip 更省事。
 
 ## 快速开始
 
 **1. 把补丁包放进掌机**
 
-解压后整个 `DraStic_CN_BananaOS_v0.8.0.3` 文件夹复制到掌机的数据分区，例如 `/data/DraStic_CN_BananaOS_v0.8.0.3`。
+解压后整个 `DraStic_CN_BananaOS_v0.8.1.0` 文件夹复制到掌机的数据分区，例如 `/data/DraStic_CN_BananaOS_v0.8.1.0`。
 （SMB 共享下 `\\<掌机IP>\banana` 就是 `/data`，直接拖进去即可。）
 
 **2. 连上掌机**
 
 ```sh
 ssh root@192.168.1.xx
-cd /data/DraStic_CN_BananaOS_v0.8.0.3
+cd /data/DraStic_CN_BananaOS_v0.8.1.0
 ```
 
 **3. 安装**
@@ -106,7 +106,17 @@ sh force-install.sh   # 目标文件身份不明、install.sh 拒绝时强制写
 
 改档当场生效，退回游戏即可，不用重启程序。
 
-## 本版（v0.8.0.3）改了什么
+## 本版（v0.8.1.0）改了什么
+
+适配 BananaOS **0.8.1**。**载荷一个字节都没动**（`drastic.bin` / `drastic_stock.bin` 与 0.7.0.1 起完全一致），改的是版本名单与文案：
+
+- 版本识别名单从 `0.7.0 / 0.8.0` 扩为 `0.7.0 / 0.8.0 / 0.8.1`，在 0.8.1 上 `check.sh` / `install.sh` 不再出现「不在适配名单内」的提示，直接判「适配 = 在适配名单内」
+- 引擎 banner、`install.sh / check.sh / restore.sh / force-install.sh` 注释、安装完成注意事项统一为「BananaOS 0.7.0 / 0.8.0 / 0.8.1」
+- 安装注意事项第 0 / 1 条补上 0.8.1
+
+**为什么 0.8.1 不需要新载荷**：官方 v0.8.0 → v0.8.1 的 compare 只有 7 个文件改动（`.github/workflows/ci.yml`、`VERSION`、`buildroot/board/rgds/post-image.sh`、`docs/0.8.1.md`、`firstboot`、`gpt-test.py`、`banana-gpt.py`），全是 SD 卡分区表启动修复，`drastic.mk`、`superdrastic.mk`、`run-drastic`、`run-nds` 均未改。`run-drastic` 的首次播种仍以 `/data/drastic/drastic` 为门槛，`seed_data` 继续在装 / 还原时补齐 `system/` 等缺失文件。
+
+## v0.8.0.3 修了什么（历史）
 
 修一个真机上「装完汉化后**一个游戏都打不开**」的问题。载荷仍然一个字节没动，改的是脚本行为：
 
@@ -138,6 +148,8 @@ FATAL: Could not load system files.
 5. v0.7.0.1：中文载荷改名为 `drastic.bin`，引擎按新名查找并兼容旧名 `drastic_v53.bin`；已在真机跑通 check / 全新安装 / 重复安装 / 还原四项验证
 6. v0.8.0.1：版本识别加入 BananaOS 0.8.0（适配名单 `0.7.0 / 0.8.0`），体检新增「引擎对账」——打印 `/usr/share/drastic/drastic` 的大小、sha256、版本串并与随包基线比对，一致才算适用、不一致会提示系统换过引擎；文案统一为「0.7.0 / 0.8.0」。已在 0.8.0 真机上完成安装验证
 7. v0.8.0.2：纯文案。安装 / 还原后的提示改为「重启掌机一次」——真机上只重开程序时，旧进程与已加载的 `libsuperdrastic.so` 会把菜单卡住（点「DraStic 菜单」没反应、点「保存」提示「未写入存档状态」），重启即恢复
+8. v0.8.0.3：修「装完汉化后所有游戏点开秒退」——`run-drastic` 只在 `/data/drastic/drastic` 不存在时才播种 `system/`，补丁提前放入 `drastic` 导致 `system/` 为空、DraStic 报 `FATAL: Could not load system files`。`install / force / restore` 现在先补齐缺失的数据文件（只补缺），体检新增「数据目录完整性」
+9. v0.8.1.0：适配 BananaOS 0.8.1。版本识别名单加入 `0.8.1`（`0.7.0 / 0.8.0 / 0.8.1`），文案统一为「0.7.0 / 0.8.0 / 0.8.1」；载荷未动（0.8.1 相对 0.8.0 只改了 GPT 启动修复相关 7 个文件，引擎与启动脚本未变）
 
 ## 程序指纹
 
@@ -160,7 +172,7 @@ FATAL: Could not load system files.
 这两个症状是同一件事：安装替换了 `/data/drastic/drastic`，但当时正在运行的旧 DraStic 进程和它加载过的 `libsuperdrastic.so` 还留在内存里，菜单状态和模拟按键的钩子卡在旧程序上。**重启掌机一次**即可恢复，之后菜单、保存、读档都正常。掌机上 `drastic exited: 137` 也不是崩溃——退出时按设计发 SIGKILL。
 
 **升到 BananaOS 0.8.0 / 0.8.1 之后汉化会失效吗？**
-不会。0.8.0 的 DraStic 引擎与 0.7.0 是同一份（官方 `drastic.mk` 逐行相同、SuperDrastic 同一个 commit）；0.8.1 是 SD 卡分区表启动修复，上游写明沿用 0.8.0 的系统文件，`drastic.mk` / `superdrastic.mk` / `run-drastic` 都没改。而且 `run-drastic` 只在 `/data/drastic/drastic` 不存在时才从只读分区拷一份，所以系统升级（OTA）不会覆盖已装的汉化。升级后跑一次 `sh check.sh`，看「引擎对账」一栏是否为「与随包基线一致」即可确认；在 0.8.1 上会先看到一行「不在适配名单内」的提示，不拦截。
+不会。0.8.0 的 DraStic 引擎与 0.7.0 是同一份（官方 `drastic.mk` 逐行相同、SuperDrastic 同一个 commit）；0.8.1 是 SD 卡分区表启动修复，上游写明沿用 0.8.0 的系统文件，`drastic.mk` / `superdrastic.mk` / `run-drastic` 都没改。而且 `run-drastic` 只在 `/data/drastic/drastic` 不存在时才从只读分区拷一份，所以系统升级（OTA）不会覆盖已装的汉化。升级后跑一次 `sh check.sh`，看「引擎对账」一栏是否为「与随包基线一致」即可确认。v0.8.1.0 起 `0.8.1` 已在适配名单内，不会再出现「不在适配名单内」的提示（旧包 v0.8.0.3 会打一行提示，但不拦截）。
 
 **刷了 0.8.1 的完整镜像之后，补丁目录和 SSH 密钥都没了？**
 0.8.1 的新镜像首次启动会重建 `/data`。补丁需要重新装一次（`install.sh` 会自动补齐 `system/` 等 12 个系统文件）；SSH 需要在设置里重新打开，并把公钥重新放进 `/data/banana/ssh/authorized_keys`。
