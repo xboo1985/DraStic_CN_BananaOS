@@ -23,6 +23,18 @@
 
 ---
 
+## 界面截图
+
+中文菜单（主菜单 / 更改选项，含金手指入口）：
+
+![DraStic 中文菜单](screenshots/menu.png)
+
+汉化金手指列表（中文条目与「启用 / 禁用」状态）：
+
+![汉化金手指列表](screenshots/cheats.png)
+
+---
+
 ## 快速安装
 
 到 [Releases](https://github.com/xboo1985/DraStic_CN_BananaOS/releases) 下载最新的
