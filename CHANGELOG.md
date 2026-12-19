@@ -29,6 +29,11 @@
 - 装后 `check.sh`：「身份=V53」「数据目录齐全」「引擎对账一致」；重复 `install.sh` 幂等（数据目录完整，无需补齐）
 - 游戏实测：启动 `/run/sd2/roms/nds/二之国 漆黑的魔导士.nds`，`superdrastic/run.log` 记 `SuperDrastic: ready`，`present/s≈60 dropped=0`，进程稳定运行、无 OOM，未发现 bug
 
+已知问题（V53 程序本身的热键行为，非 0.8.1 适配引入）：
+
+- 在 DraStic 菜单选了 3.0x 等档位后，按 R2（BananaOS 默认 `nds_btn_r2 = ff`，即 DraStic 的 `FAST_FORWARD` 热键）会把 `fast_forward` 打回 0，菜单显示 none、速度回 1x。原版该热键是 0/1 开关，V53 六档倍速复用同一配置项，旧的开关逻辑把多出的档位值清掉了
+- 规避：`设置 > Nintendo DS > 按键 > R2` 改为「无」等非快进项（真机验证 `nds-buttons drastic` 会把 `controls_a/b[CONTROL_INDEX_FAST_FORWARD]` 清成 65535），重进游戏后档位不再被重置；或按过 R2 后回菜单重选档位
+
 ## v0.8.0.3 — 2026-12-17
 
 修「装完汉化后一个游戏都打不开」。载荷仍与 0.7.0.1 起完全一致，改的是脚本行为。
