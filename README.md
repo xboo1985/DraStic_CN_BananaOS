@@ -43,11 +43,13 @@ RG DS 上未实测；0.7.0 / 0.8.0 / 0.8.1 以外的系统版本也未做验证�
 | --- | --- | --- | --- |
 | BananaOS 0.7.0 | `0.7.0` | `1a08d96a…5ef2`，1,411,424 字节 | 引擎与随包基线一致；check / 全新安装 / 重复安装 / 还原 / 拒绝未知身份五项通过 |
 | BananaOS 0.8.0 | `0.8.0` | `1a08d96a…5ef2`，1,411,424 字节 | 引擎与随包基线一致；真机完成安装，装后复检判「身份 = V53」 |
-| BananaOS 0.8.1 | `0.8.1` | 未上机实测（刷机后 SSH 密钥被清） | 上游核对通过：官方 0.8.0 → 0.8.1 文件树差异仅 20 项，全是 GPT / firstboot / 工具 / 文档 / `VERSION`，发布说明写明沿用 0.8.0 的系统文件，引擎应与基线一致 |
+| BananaOS 0.8.1 | `0.8.1` | `1a08d96a…5ef2`，1,411,424 字节 | 引擎与随包基线一致（SuperDrastic 0.5.0-beta.1-banana.2）；`check` / `install`（补齐 11 个缺失文件并写入 V53）/ 复检 / 重复 `install` 幂等全部通过；实测启动 NDS 游戏正常（见下） |
 
 0.8.0 上的完整流程（2026-12-17 实测）：`sh -n` 语法检查 → `check.sh` 体检（报告 3/3 处写出，判定「适配 = 在适配名单内」、引擎对账「与随包基线一致」）→ `install.sh` 安装（写入 `8aae5a76…8e5f`，留下 `drastic.pre_cn.bak`，5 份即时存档另存到 `savestates.pre_v070cn/`）→ 装后复检判「身份 = V53」。全部通过。
 
 0.8.1 的核对依据（2026-12-19）：[v0.8.1 发布说明](https://github.com/Bananalinux/BananaLinux/blob/v0.8.1/docs/0.8.1.md) 写明 *reuse the verified 0.8.0 kernels, device trees, loaders and system files*；对比两版标签的完整文件树，`drastic.mk`、`superdrastic.mk`、`run-drastic`、`run-nds` 均无改动。另外 0.8.1 完整镜像会重建 `/data`，补丁需重新装一次（`install.sh` 会自动补齐 `system/` 等系统文件）。
+
+0.8.1 真机实测（2026-12-19，RG DS Plus，系统为社区中文增强版 `0.8.1-cn2`，`VERSION_ID=0.8.1`）：刷机后 `/data/drastic/` 只有 `config/drastic.cfg`，补丁未装。`check.sh` 判「适配 = 在适配名单内（0.7.0 0.8.0 0.8.1）」、自带引擎 `1a08d96a…5ef2` r2.5.2.2「与随包基线一致」、数据目录缺 4 项 → `install.sh` 从 `/usr/share/drastic` 补齐 11 个缺失文件（`config/drastic.cfg` 已有、没动）并写入 V53，留下 `drastic.pre_cn.bak` → 复检「身份=V53」「数据目录齐全」「引擎对账一致」→ 重复 `install.sh` 幂等（数据目录完整，无需补齐）→ 启动 `/run/sd2/roms/nds/二之国 漆黑的魔导士.nds`，`superdrastic/run.log` 记录 `SuperDrastic: ready`，`present/s≈60 dropped=0`、无 OOM，游戏稳定运行。
 
 RG DS 的核对依据（2026-12-19，上游核对，未上机实测）：[`banana_rgds_defconfig` 与 `banana_rgds_plus_defconfig`](https://github.com/Bananalinux/BananaLinux/tree/v0.8.1/buildroot/configs) 仅差两行，两者都启用 `BR2_PACKAGE_DRASTIC` / `BR2_PACKAGE_SUPERDRASTIC`；`drastic.mk` 用同一个 ROCKNIX 归档、`superdrastic.mk` 同一个 commit，`buildroot/patches/superdrastic` 只有一条不按板型的补丁。屏幕方面 RG DS 为两块 640×480，SuperDrastic 的 `dsflip.c` 注释说明 800×480 的 DraStic 菜单由 VOP2 缩放到 640×480（更宽的 RG DS Plus 则放大），补丁的中文菜单画布与原版同为 800×480，因此显示方式一致、不会裁边。
 
@@ -175,7 +177,7 @@ FATAL: Could not load system files.
 不会。0.8.0 的 DraStic 引擎与 0.7.0 是同一份（官方 `drastic.mk` 逐行相同、SuperDrastic 同一个 commit）；0.8.1 是 SD 卡分区表启动修复，上游写明沿用 0.8.0 的系统文件，`drastic.mk` / `superdrastic.mk` / `run-drastic` 都没改。而且 `run-drastic` 只在 `/data/drastic/drastic` 不存在时才从只读分区拷一份，所以系统升级（OTA）不会覆盖已装的汉化。升级后跑一次 `sh check.sh`，看「引擎对账」一栏是否为「与随包基线一致」即可确认。v0.8.1.0 起 `0.8.1` 已在适配名单内，不会再出现「不在适配名单内」的提示（旧包 v0.8.0.3 会打一行提示，但不拦截）。
 
 **刷了 0.8.1 的完整镜像之后，补丁目录和 SSH 密钥都没了？**
-0.8.1 的新镜像首次启动会重建 `/data`。补丁需要重新装一次（`install.sh` 会自动补齐 `system/` 等 12 个系统文件）；SSH 需要在设置里重新打开，并把公钥重新放进 `/data/banana/ssh/authorized_keys`。
+0.8.1 的新镜像首次启动会重建 `/data`。补丁需要重新装一次（`install.sh` 会自动补齐 `system/` 等 11–12 个系统文件，已有 `config/drastic.cfg` 时补 11 个）；SSH 需要在设置里重新打开，并把公钥重新放进 `/data/banana/ssh/authorized_keys`（也可以经 SMB 写这个文件时把 `authorized_keys` 的名称换个大小写，SMB 的文件名屏蔽是区分大小写的，写入后重启掌机生效）。
 
 **装完还是英文？**
 装完必须**重启掌机一次**（只重开 DraStic 进程不够，见上一条）；另外确认系统里的 DS 模拟器选的是 `superdrastic` 而不是默认的 `bananads`。

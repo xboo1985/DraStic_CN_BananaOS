@@ -21,6 +21,14 @@
 - 5 个脚本 `bash -n` 全部通过
 - 空数据目录沙箱（`DS_CN_T_MAIN` / `DS_CN_CFGDIR` / `DS_CN_FIRMWARE_STOCK` 指向临时目录）：`check` 判「适配 = 在适配名单内（0.7.0 0.8.0 0.8.1）」、数据目录提示缺 4 个 → `install` 补齐 8 个缺失文件并写入 V53（`8aae5a76…8e5f`，2,027,520 字节）→ 复检「身份=V53」「数据目录齐全」「引擎对账一致」→ 重复 `install` 幂等 → `restore` 回到 `1a08d96a…5ef2` → `force` 再写入 V53
 
+真机验证（2026-12-19，Anbernic RG DS Plus，BananaOS `0.8.1-cn2`，`VERSION_ID=0.8.1`，SuperDrastic `0.5.0-beta.1-banana.2`）：
+
+- 刷机后 `/data/drastic/` 只有 `config/drastic.cfg`；`/usr/share/drastic/drastic` = 1,411,424 字节 / `1a08d96a…5ef2` / r2.5.2.2 → 「引擎对账 = 与随包基线一致」（社区中文增强版也没改引擎）
+- `sh -n` 5 个脚本通过；`check.sh` 判「适配 = 在适配名单内（0.7.0 0.8.0 0.8.1）」、数据目录缺 4 项、报告 3/3 处写出
+- `install.sh`：从 `/usr/share/drastic` 补齐 11 个缺失文件（`config/drastic.cfg` 已有、未动），备份并写入 V53（`8aae5a76…8e5f`），留下 `drastic.pre_cn.bak`（`1a08d96a…`）
+- 装后 `check.sh`：「身份=V53」「数据目录齐全」「引擎对账一致」；重复 `install.sh` 幂等（数据目录完整，无需补齐）
+- 游戏实测：启动 `/run/sd2/roms/nds/二之国 漆黑的魔导士.nds`，`superdrastic/run.log` 记 `SuperDrastic: ready`，`present/s≈60 dropped=0`，进程稳定运行、无 OOM，未发现 bug
+
 ## v0.8.0.3 — 2026-12-17
 
 修「装完汉化后一个游戏都打不开」。载荷仍与 0.7.0.1 起完全一致，改的是脚本行为。
