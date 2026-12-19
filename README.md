@@ -1,6 +1,6 @@
 # DraStic 中文补丁包 · BananaOS 版
 
-给 Anbernic RG DS Plus（双屏掌机）上的 **DraStic / SuperDrastic** 换上完整中文界面的一键补丁包。
+给 Anbernic **RG DS / RG DS Plus**（双屏掌机）上的 **DraStic / SuperDrastic** 换上完整中文界面的一键补丁包。
 
 菜单、选项、按键页全中文，金手指条目也显示中文，带六档倍速；四个入口脚本负责安装、体检、还原、强制安装，装错了能干净退回出厂英文原版。
 
@@ -14,7 +14,7 @@
 | --- | --- |
 | 界面语言 | 简体中文（菜单 / 选项 / 按键映射页） |
 | 金手指 | 金手指库条目名称显示中文，`usrcheat.dat` 原样沿用 |
-| 菜单画布 | 800×480，系统放大到双 1024×768 面板 |
+| 菜单画布 | 800×480（与原版一致），由 SuperDrastic 按面板缩放：RG DS Plus 1024×768 放大，RG DS 640×480 缩小 |
 | 倍速 | 六档：none / 1.1x / 1.3x / 1.5x / 2.0x / 2.5x / 3.0x，切换即时生效 |
 | 安装方式 | 纯 shell 脚本，SSH 或终端一行命令，无需刷机 |
 | 可逆 | `restore.sh` 回到出厂英文原版，程序指纹逐字节校验 |
@@ -22,16 +22,18 @@
 
 ## 适用环境
 
-- 设备：Anbernic **RG DS Plus**（RK3568 双屏，两块 1024×768 面板）
+- 设备：Anbernic **RG DS / RG DS Plus**（RK3568 双屏：RG DS 两块 640×480 面板，RG DS Plus 两块 1024×768 面板）
 - 系统：**BananaOS 0.7.0 / 0.8.0 / 0.8.1**（[Bananalinux/BananaLinux](https://github.com/Bananalinux/BananaLinux)）
 - 模拟器：**SuperDrastic**（[Bananalinux/SuperDrastic](https://github.com/Bananalinux/SuperDrastic)）
 - 系统设置里需把 `设置 > Nintendo DS > 模拟器` 选成 **superdrastic**
 
 三个系统版本共用同一份载荷：官方 0.8.0 的 `buildroot/package/drastic/drastic.mk` 与 `v0.7.0` 逐行相同（同一个 ROCKNIX 归档、同样的安装命令），SuperDrastic 也是同一个 commit；0.8.1 是「SD 卡启动修复」，上游明确写着沿用 0.8.0 的内核、设备树、引导程序与系统文件，没有动 DraStic / SuperDrastic / 启动脚本，所以引擎二进制没有变化。
 
+**RG DS 与 RG DS Plus 共用同一套构建**：两份构建配置（`banana_rgds_defconfig` / `banana_rgds_plus_defconfig`）只差 `POST_SCRIPT_ARGS`（板型名）和 `ROCKNIX_EXTRA_FIRMWARE` 两行，`BR2_PACKAGE_DRASTIC`、`BR2_PACKAGE_SUPERDRASTIC` 相同，模拟器补丁也不分板型 —— 两个机型的 `/usr/share/drastic/drastic` 应当是同一个二进制（同一指纹 `1a08d96a…5ef2`），补丁脚本本身也不判断板型。SuperDrastic 的显示路径是分辨率无关的（DraStic 菜单 800×480 纹理由硬件缩放到面板），所以 RG DS 上不会裁边，只是 800→640 缩 0.8 倍，菜单字比 Plus 上小一些——英文原版同样是 800×480，表现一致。RG DS 机型**未做真机实测**（手头机器是 RG DS Plus）。
+
 脚本会先读系统版本与引擎指纹再决定是否继续。**注意**：v0.8.0.3 包内的版本识别名单仍是 `0.7.0 / 0.8.0`，在 0.8.1 上 `check.sh` / `install.sh` 会先打一行「[提示] 系统版本 0.8.1 不在适配名单内」，这只是提示、不拦截；只要接下来的「引擎对账」显示「与随包基线一致」，就可以照常安装。
 
-RG DS 机型与 0.7.0 / 0.8.0 / 0.8.1 以外的版本未做验证。
+RG DS 上未实测；0.7.0 / 0.8.0 / 0.8.1 以外的系统版本也未做验证。
 
 ## 兼容性验证
 
@@ -46,6 +48,8 @@ RG DS 机型与 0.7.0 / 0.8.0 / 0.8.1 以外的版本未做验证。
 0.8.0 上的完整流程（2026-12-17 实测）：`sh -n` 语法检查 → `check.sh` 体检（报告 3/3 处写出，判定「适配 = 在适配名单内」、引擎对账「与随包基线一致」）→ `install.sh` 安装（写入 `8aae5a76…8e5f`，留下 `drastic.pre_cn.bak`，5 份即时存档另存到 `savestates.pre_v070cn/`）→ 装后复检判「身份 = V53」。全部通过。
 
 0.8.1 的核对依据（2026-12-19）：[v0.8.1 发布说明](https://github.com/Bananalinux/BananaLinux/blob/v0.8.1/docs/0.8.1.md) 写明 *reuse the verified 0.8.0 kernels, device trees, loaders and system files*；对比两版标签的完整文件树，`drastic.mk`、`superdrastic.mk`、`run-drastic`、`run-nds` 均无改动。另外 0.8.1 完整镜像会重建 `/data`，补丁需重新装一次（`install.sh` 会自动补齐 `system/` 等系统文件）。
+
+RG DS 的核对依据（2026-12-19，上游核对，未上机实测）：[`banana_rgds_defconfig` 与 `banana_rgds_plus_defconfig`](https://github.com/Bananalinux/BananaLinux/tree/v0.8.1/buildroot/configs) 仅差两行，两者都启用 `BR2_PACKAGE_DRASTIC` / `BR2_PACKAGE_SUPERDRASTIC`；`drastic.mk` 用同一个 ROCKNIX 归档、`superdrastic.mk` 同一个 commit，`buildroot/patches/superdrastic` 只有一条不按板型的补丁。屏幕方面 RG DS 为两块 640×480，SuperDrastic 的 `dsflip.c` 注释说明 800×480 的 DraStic 菜单由 VOP2 缩放到 640×480（更宽的 RG DS Plus 则放大），补丁的中文菜单画布与原版同为 800×480，因此显示方式一致、不会裁边。
 
 ## 下载
 
