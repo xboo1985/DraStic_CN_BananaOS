@@ -23,24 +23,29 @@
 ## 适用环境
 
 - 设备：Anbernic **RG DS Plus**（RK3568 双屏，两块 1024×768 面板）
-- 系统：**BananaOS 0.7.0 / 0.8.0**（[Bananalinux/BananaLinux](https://github.com/Bananalinux/BananaLinux)）
+- 系统：**BananaOS 0.7.0 / 0.8.0 / 0.8.1**（[Bananalinux/BananaLinux](https://github.com/Bananalinux/BananaLinux)）
 - 模拟器：**SuperDrastic**（[Bananalinux/SuperDrastic](https://github.com/Bananalinux/SuperDrastic)）
 - 系统设置里需把 `设置 > Nintendo DS > 模拟器` 选成 **superdrastic**
 
-两个系统版本共用同一份载荷：官方 0.8.0 的 `buildroot/package/drastic/drastic.mk` 与 `v0.7.0` 逐行相同（同一个 ROCKNIX 归档、同样的安装命令），SuperDrastic 也是同一个 commit，所以引擎二进制没有变化。
+三个系统版本共用同一份载荷：官方 0.8.0 的 `buildroot/package/drastic/drastic.mk` 与 `v0.7.0` 逐行相同（同一个 ROCKNIX 归档、同样的安装命令），SuperDrastic 也是同一个 commit；0.8.1 是「SD 卡启动修复」，上游明确写着沿用 0.8.0 的内核、设备树、引导程序与系统文件，没有动 DraStic / SuperDrastic / 启动脚本，所以引擎二进制没有变化。
 
-脚本会先读系统版本与引擎指纹再决定是否继续；RG DS 机型与 0.7.0 / 0.8.0 以外的版本未做验证。
+脚本会先读系统版本与引擎指纹再决定是否继续。**注意**：v0.8.0.3 包内的版本识别名单仍是 `0.7.0 / 0.8.0`，在 0.8.1 上 `check.sh` / `install.sh` 会先打一行「[提示] 系统版本 0.8.1 不在适配名单内」，这只是提示、不拦截；只要接下来的「引擎对账」显示「与随包基线一致」，就可以照常安装。
+
+RG DS 机型与 0.7.0 / 0.8.0 / 0.8.1 以外的版本未做验证。
 
 ## 兼容性验证
 
-真机记录（Anbernic RG DS Plus），两个系统版本上的系统自带引擎指纹完全相同，说明升级没换引擎：
+真机记录（Anbernic RG DS Plus），各系统版本上的系统自带引擎指纹完全相同，说明升级没换引擎：
 
 | 系统 | 现场 `VERSION_ID` | `/usr/share/drastic/drastic` | 结论 |
 | --- | --- | --- | --- |
 | BananaOS 0.7.0 | `0.7.0` | `1a08d96a…5ef2`，1,411,424 字节 | 引擎与随包基线一致；check / 全新安装 / 重复安装 / 还原 / 拒绝未知身份五项通过 |
 | BananaOS 0.8.0 | `0.8.0` | `1a08d96a…5ef2`，1,411,424 字节 | 引擎与随包基线一致；真机完成安装，装后复检判「身份 = V53」 |
+| BananaOS 0.8.1 | `0.8.1` | 未上机实测（刷机后 SSH 密钥被清） | 上游核对通过：官方 0.8.0 → 0.8.1 文件树差异仅 20 项，全是 GPT / firstboot / 工具 / 文档 / `VERSION`，发布说明写明沿用 0.8.0 的系统文件，引擎应与基线一致 |
 
 0.8.0 上的完整流程（2026-12-17 实测）：`sh -n` 语法检查 → `check.sh` 体检（报告 3/3 处写出，判定「适配 = 在适配名单内」、引擎对账「与随包基线一致」）→ `install.sh` 安装（写入 `8aae5a76…8e5f`，留下 `drastic.pre_cn.bak`，5 份即时存档另存到 `savestates.pre_v070cn/`）→ 装后复检判「身份 = V53」。全部通过。
+
+0.8.1 的核对依据（2026-12-19）：[v0.8.1 发布说明](https://github.com/Bananalinux/BananaLinux/blob/v0.8.1/docs/0.8.1.md) 写明 *reuse the verified 0.8.0 kernels, device trees, loaders and system files*；对比两版标签的完整文件树，`drastic.mk`、`superdrastic.mk`、`run-drastic`、`run-nds` 均无改动。另外 0.8.1 完整镜像会重建 `/data`，补丁需重新装一次（`install.sh` 会自动补齐 `system/` 等系统文件）。
 
 ## 下载
 
@@ -68,7 +73,7 @@ sh install.sh
 
 屏幕会打印中文报告，同时写到三处：包目录下、`/data/drastic/`、`/data/banana/logs/`，文件名都是 `DraStic_CN_Result.txt`。
 
-**4. 完全退出 DraStic 再重新打开**，中文界面生效。
+**4. 重启掌机一次**，中文界面生效（只重开程序不够，见常见问题）。
 
 ## 四个入口
 
@@ -150,11 +155,14 @@ FATAL: Could not load system files.
 **装完进游戏后，菜单里点「DraStic 菜单」没反应，点「保存」提示「DraStic 未写入存档状态」？**
 这两个症状是同一件事：安装替换了 `/data/drastic/drastic`，但当时正在运行的旧 DraStic 进程和它加载过的 `libsuperdrastic.so` 还留在内存里，菜单状态和模拟按键的钩子卡在旧程序上。**重启掌机一次**即可恢复，之后菜单、保存、读档都正常。掌机上 `drastic exited: 137` 也不是崩溃——退出时按设计发 SIGKILL。
 
-**升到 BananaOS 0.8.0 之后汉化会失效吗？**
-不会。0.8.0 的 DraStic 引擎与 0.7.0 是同一份（官方 `drastic.mk` 逐行相同、SuperDrastic 同一个 commit），而且 `run-drastic` 只在 `/data/drastic/drastic` 不存在时才从只读分区拷一份，所以系统升级不会覆盖已装的汉化。升级后跑一次 `sh check.sh`，看「引擎对账」一栏是否为「与随包基线一致」即可确认。
+**升到 BananaOS 0.8.0 / 0.8.1 之后汉化会失效吗？**
+不会。0.8.0 的 DraStic 引擎与 0.7.0 是同一份（官方 `drastic.mk` 逐行相同、SuperDrastic 同一个 commit）；0.8.1 是 SD 卡分区表启动修复，上游写明沿用 0.8.0 的系统文件，`drastic.mk` / `superdrastic.mk` / `run-drastic` 都没改。而且 `run-drastic` 只在 `/data/drastic/drastic` 不存在时才从只读分区拷一份，所以系统升级（OTA）不会覆盖已装的汉化。升级后跑一次 `sh check.sh`，看「引擎对账」一栏是否为「与随包基线一致」即可确认；在 0.8.1 上会先看到一行「不在适配名单内」的提示，不拦截。
+
+**刷了 0.8.1 的完整镜像之后，补丁目录和 SSH 密钥都没了？**
+0.8.1 的新镜像首次启动会重建 `/data`。补丁需要重新装一次（`install.sh` 会自动补齐 `system/` 等 12 个系统文件）；SSH 需要在设置里重新打开，并把公钥重新放进 `/data/banana/ssh/authorized_keys`。
 
 **装完还是英文？**
-DraStic 在内存里跑，必须完全退出进程再打开；另外确认系统里的 DS 模拟器选的是 `superdrastic` 而不是默认的 `bananads`。
+装完必须**重启掌机一次**（只重开 DraStic 进程不够，见上一条）；另外确认系统里的 DS 模拟器选的是 `superdrastic` 而不是默认的 `bananads`。
 
 **进游戏就闪退？**
 按顺序试：① 游戏里按一次 `L2`（或 `F + SELECT`）取消「上下屏互换」，退出重进；② 不要读旧系统或旧汉化版留下的即时存档，进游戏后重新存；③ 仍不行就 `sh restore.sh` 回原版，判断是补丁问题还是游戏本身。
