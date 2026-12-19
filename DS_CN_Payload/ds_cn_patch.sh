@@ -1,14 +1,16 @@
 #!/bin/sh
 # =====================================================================
-#  DraStic 中文补丁 · 引擎 0.8.1.0（BananaOS 0.7.0 / 0.8.0 / 0.8.1 版）
+#  DraStic 中文补丁 · 引擎 0.8.1.3（BananaOS 0.7.0 / 0.8.0 / 0.8.1 版）
 #  适用系统：Anbernic RG DS / RG DS Plus + BananaOS 0.7.0、0.8.0 或 0.8.1
 #  目标程序：/data/drastic/drastic   （运行副本，可被补丁替换）
 #  出厂副本：/usr/share/drastic/drastic（只读根文件系统，仅作还原参考）
 #
-#  这一版包含（v53 中文构建，程序本身与 0.6.x 版汉化包相同）：
+#  这一版包含（V53_R2 中文构建，在 V53 基础上加了 R2 真 1x 轻量开关与加速值 OSD）：
 #    · 菜单 / 选项 / 按键页全中文
 #    · 菜单画布 800×480（与 SuperDrastic 管线的原版画布一致）
 #    · 「快速前进」六档倍速：none / 1.1x / 1.3x / 1.5x / 2.0x / 2.5x / 3.0x
+#    · R2 轻量开关：游戏中按一下临时切回 1x（实际运行等效 none），再按一下恢复菜单里选的档位
+#    · 加速值 OSD：游戏运行时在上屏右上角显示当前倍速（1x / 1.1x … 3.0x），与「显示速度」同字号
 #
 #  相对 0.6.x 版汉化包，这一版改的是「怎么装、怎么防闪退、怎么还原」：
 #    · 识别 BananaOS 0.7.0 / 0.8.0 / 0.8.1，并在报告里写明系统版本与 SuperDrastic 版本
@@ -42,6 +44,35 @@
 #      drastic.mk / superdrastic.mk / run-drastic / run-nds 都没改，引擎与随包基线相同）
 #    · run-drastic 的首次数据播种仍以 /data/drastic/drastic 存在为前提，本包的
 #      seed_data 继续负责补齐 system/ 等文件
+#
+#  0.8.1.1 修 R2 热键：载荷升级为 V53_R2（2,027,520 字节，sha256 404d19b1…630a）：
+#    · V53 的六档倍速直接存在 fast_forward 里，原版 R2 热键会把非零值清成 0，
+#      设置里选的 3.0x 被 R2 一下打成 none；再按一下还会被改写成 1（1.1x）
+#    · V53_R2 保留菜单里选的档位（fast_forward 不再被 R2 修改），另在 BSS 放一个
+#      4 字节标志做临时 1x 开关：按一下 R2 → 1x；再按一下 → 恢复菜单里选的档位。
+#      菜单与配置文件里的档位始终不变，重启程序后也还是原来选的档位
+#    · 二进制改动：update_input 的快进热键分支跳代码洞切换标志；system_frame_sync 在
+#      0xed5c 处先看标志、置位时跳过 fast_forward 加速分支，倍速入口也按 none/1x 处理；
+#      PT_LOAD#2 的 p_memsz +0x1000 给标志一个清零 BSS 页；其余字节与旧 V53 完全相同
+#    · ident() 仍认得旧 V53（8aae5a76…8e5f）并可直接升级到 V53_R2；载荷自检改为新指纹
+
+#
+#  0.8.1.2 加加速值 OSD（载荷升级为 V53_R2，2,027,520 字节，sha256 f5b00600…63e1）：
+#    · 游戏运行时在上屏右上角显示当前加速档位（1x / 1.1x / 1.3x / 1.5x / 2.0x / 2.5x / 3.0x），
+#      字体与「显示速度」那一行相同（6×10 像素，白色字黑色底），坐标右对齐到上屏最右侧
+#    · 显示的档位实时读取菜单的 fast_forward；按 R2 临时 1x 时显示 1x，再按一下恢复所选档位
+#    · 跟随「显示速度」开关（show_frame_counter=1 时一起显示），实现只在 update_frame 的
+#      OSD 收尾处加一个跳转，把原画面绘制流程完整保留；其余字节与 0.8.1.1 的 V53_R2 一致
+#    · ident() 保留对 0.8.1.1 旧 V53_R2（404d19b1…630a）的识别，install 会直接升级到新版
+#
+#  0.8.1.3 修「R2 显示 1x 但游戏实际没降到 1x」（载荷 f5b00600…63e1 → 5d693cf2…dd4f）：
+#    · 0.8.1.2 的临时 1x 标志只改了 system_frame_sync 与倍速限速器两处，主循环 0x1e04c
+#      仍然直接读 fast_forward != 0 去跳过音频背压等待 0x88640，导致显示 1x 时游戏仍按
+#      加速状态跑（甚至比菜单档位更快），没有真正等效 none
+#    · 0.8.1.3 在 0x1e04c 改写跳代码洞 0x3f9e200：临时 1x 标志置位时把 fast_forward 当作 0
+#      再走原判断，使 R2 临时 1x 与菜单快速前进选 none 的所有代码路径一致
+#    · 菜单 / 配置文件里的 fast_forward 仍保持所选档位不变；再按一次 R2 清标志即恢复
+#    · ident() 仍认得 0.8.1.1（404d19b1…630a）与 0.8.1.2（f5b00600…63e1）旧 V53_R2，可一键升级
 #
 #  用法：
 #      sh ds_cn_patch.sh {install|check|restore|force}
@@ -83,8 +114,14 @@ PAY_V53=$(pick_payload "drastic.bin" "drastic_v53.bin")
 PAY_STOCK=$(pick_payload "drastic_stock.bin" "drastic_stock_v53.bin")
 
 # ---- 已知指纹 ----
-SHA_V53=8aae5a762acf0f6891862c30dcf888f190094396af0b20dd6878268a4df48e5f
+SHA_V53=5d693cf2ef39b915dd0b68f9066f718d5b56d267dcb80d243b8f9821abaddd4f
 SIZE_V53=2027520
+# 0.8.1.2 的 V53_R2（有加速值 OSD，但临时 1x 未覆盖主循环音频等待）；可升级到 0.8.1.3
+SHA_V53_R2_OSD=f5b0060069d13376d57e94f2c16ac0ea96976aaa48e10b4e3b31e52be27e63e1
+# 0.8.1.1 的 V53_R2（含 R2 轻量开关，但没有加速值 OSD）；install 可识别并升级到新版 V53_R2
+SHA_V53_R2_OLD=404d19b129f566bc2d6162da7ea73f60531bdbcaafd22878c7ec67bd4edc630a
+# 0.7.0.1～0.8.1.0 的旧 V53（六档倍速，但 R2 会把档位清成 none）；install 可识别并升级到 V53_R2
+SHA_V53_PREV=8aae5a762acf0f6891862c30dcf888f190094396af0b20dd6878268a4df48e5f
 # v53-banana 的中文版（汉化相同，但菜单画布仍是 1280×480，菜单文字会变形），可直接升级
 SHA_V53_1280=20c4d2e3545855da28806cd6069f7db9e74312ee085c08b2803e34ce5156b4b8
 # 更早的中文旧版（无金手指中文转换）
@@ -141,12 +178,15 @@ sd_version() {
 }
 
 # ---------------------------------------------------------------- 身份判定
-# 输出: V53 / V53_1280 / V53_OLD / V53_OLD2 / STOCK / UNKNOWN / MISSING
+# 输出: V53_R2 / V53_R2_OLD（0.8.1.1/0.8.1.2 载荷）/ V53 / V53_1280 / V53_OLD / V53_OLD2 / STOCK / UNKNOWN / MISSING
 ident() {
 	f="$1"
 	[ -f "$f" ] || { echo "MISSING"; return; }
 	s=$(sha_of "$f")
-	[ "$s" = "$SHA_V53" ] && { echo "V53"; return; }
+	[ "$s" = "$SHA_V53" ] && { echo "V53_R2"; return; }
+	[ "$s" = "$SHA_V53_R2_OSD" ] && { echo "V53_R2_OLD"; return; }
+	[ "$s" = "$SHA_V53_R2_OLD" ] && { echo "V53_R2_OLD"; return; }
+	[ "$s" = "$SHA_V53_PREV" ] && { echo "V53"; return; }
 	[ "$s" = "$SHA_V53_1280" ] && { echo "V53_1280"; return; }
 	[ "$s" = "$SHA_V53_OLD" ] && { echo "V53_OLD"; return; }
 	[ "$s" = "$SHA_V53_OLD2" ] && { echo "V53_OLD2"; return; }
@@ -424,8 +464,8 @@ check_config() {
 
 # ================================================================= 主流程
 say "============================================================"
-say "  DraStic 中文补丁 · 引擎 0.8.1.0（BananaOS 0.7.0 / 0.8.0 / 0.8.1 版）"
-say "  目标版本 V53（中文菜单 + 六档倍速 + 800x480 画布）"
+say "  DraStic 中文补丁 · 引擎 0.8.1.3（BananaOS 0.7.0 / 0.8.0 / 0.8.1 版）"
+say "  目标版本 V53_R2（中文菜单 + 六档倍速 + R2 真 1x 开关 + 加速值 OSD + 800x480 画布）"
 say "============================================================"
 say "  模式 = $MODE"
 say "  目标 = $TARGET"
@@ -492,6 +532,11 @@ if [ -f "$TARGET" ]; then
 	say "  $TARGET"
 	say "    $(fsize_of "$TARGET") 字节  sha256=$(sha_of "$TARGET")  版本串=$(ver_of "$TARGET")"
 	say "    身份=$id"
+	case "$id" in
+	V53_R2) say "    => 中文完整版 V53_R2（R2 真 1x + 加速值 OSD）" ;;
+	V53_R2_OLD) say "    => 旧版 V53_R2（0.8.1.1 / 0.8.1.2 载荷，可运行 install.sh 升级到新版 V53_R2）" ;;
+	V53) say "    => 旧中文版 V53（不含 R2 轻量开关，可运行 install.sh 升级到 V53_R2）" ;;
+	esac
 else
 	say "  $TARGET"
 	say "    （不存在）"
@@ -558,19 +603,27 @@ install)
 		say "  --- 先补齐数据目录（只读补齐，不改配置）---"
 		seed_data || rc=$?
 		case "$id" in
-		V53)
-			say "  已是中文完整版（V53），无需处理"
+		V53_R2)
+			say "  已是中文完整版（V53_R2，R2 真 1x + 加速值 OSD），无需处理"
 			say "    sha256=$(sha_of "$TARGET")"
+			;;
+		V53_R2_OLD)
+			say "  识别为：旧版 V53_R2（0.8.1.1 / 0.8.1.2 载荷），将升级到新版 V53_R2"
+			write_target "$PAY_V53" "$SHA_V53" "中文完整版 V53_R2（R2 真 1x + 加速值 OSD）" || rc=$?
+			;;
+		V53)
+			say "  识别为：旧中文版 V53（无 R2 轻量开关），将升级为 V53_R2"
+			write_target "$PAY_V53" "$SHA_V53" "中文完整版 V53_R2（R2 真 1x + 加速值 OSD）" || rc=$?
 			;;
 		STOCK|V53_1280|V53_OLD|V53_OLD2|MISSING)
 			backup_savestates
 			case "$id" in
 			STOCK) say "  识别为：出厂原版（英文，未打补丁）" ;;
-			V53_1280) say "  识别为：v53-banana 的中文版（菜单画布 1280×480），将升级为 800×480 画布版" ;;
-			V53_OLD|V53_OLD2) say "  识别为：V53 旧版，将升级" ;;
+			V53_1280) say "  识别为：v53-banana 的中文版（菜单画布 1280×480），将升级为 800×480 画布版 V53_R2" ;;
+			V53_OLD|V53_OLD2) say "  识别为：V53 旧版，将升级为 V53_R2" ;;
 			MISSING) say "  目标不存在，将新建" ;;
 			esac
-			write_target "$PAY_V53" "$SHA_V53" "中文完整版 V53" || rc=$?
+			write_target "$PAY_V53" "$SHA_V53" "中文完整版 V53_R2" || rc=$?
 			;;
 		*)
 			say "  [拒绝] 未知版本，未做任何修改"
@@ -591,7 +644,7 @@ force)
 		seed_data || rc=$?
 		backup_savestates
 		say "  强制安装：即使目标身份不明也写入（已先备份）"
-		write_target "$PAY_V53" "$SHA_V53" "中文完整版 V53" || rc=$?
+		write_target "$PAY_V53" "$SHA_V53" "中文完整版 V53_R2" || rc=$?
 	fi
 	;;
 restore)
@@ -633,6 +686,10 @@ install|force)
 		say "    可选 none / 1.1x / 1.3x / 1.5x / 2.0x / 2.5x / 3.0x"
 		say "    · 2.0x 与 3.0x 渲染帧率约 60fps，最快也最顺（推荐）"
 		say "    · none = 关闭加速，行为与旧版完全一致"
+		say "    · R2 轻量开关：游戏中按一下 R2 临时切回 1x（实际运行等效 none），再按一下恢复这里选的档位"
+		say "      （设置里的档位保持不变，不会再被 R2 改成 none；0.8.1.3 起 1x 真正降到原速）"
+		say "    · 加速值 OSD：游戏运行时上屏右上角显示当前倍速（1x / 1.1x … 3.0x）"
+		say "      与左上角「显示速度」统计行同字号，随该开关一起显示/隐藏"
 		say "    · 改完退回游戏即可生效，不需要重启程序"
 	else
 		say "  结果：未能安装（见上面 [拒绝]/[失败]/[跳过] 行）。"
